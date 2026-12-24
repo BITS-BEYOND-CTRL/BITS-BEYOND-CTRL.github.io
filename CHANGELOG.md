@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.0.0] - 2026-12-24
+
+### Changed
+
+- Deleted the previous portfolio design and rebuilt from scratch to Ak's Agentic Build specification: splash cursor burst, AgentBuildBox wireframe reveals, replay button, Anton/Space Grotesk/JetBrains Mono, hero, dual marquees, manifesto, projects, timeline, callout, toolkit and orbital cursor footer.
+
 ## [7.0.0] - 2026-12-24
 
 ### Added

@@ -1,11 +1,5 @@
-# Nilesh Pugalia — Developer Portfolio
+# NILESH.DEV
 
-Black/red editorial portfolio for Nilesh Pugalia, a Class 12 student, aspiring developer and freelancer from Bikaner, Rajasthan.
+Agentic Build dark/crimson brutalist portfolio for Nilesh Pugalia, AI Systems Builder & Developer from Bikaner, India.
 
-## Featured work
-
-- [JEE Revision Tracker](https://bits-beyond-ctrl.github.io/jee-revision-tracker/)
-- [JEE Formula & PYQ Vault](https://bits-beyond-ctrl.github.io/jee-formula-pyq-vault/)
-- [JEE Study Mobile App](https://github.com/BITS-BEYOND-CTRL/jee-study-mobile-app)
-
-Live at https://bits-beyond-ctrl.github.io/
+Live: https://bits-beyond-ctrl.github.io/
