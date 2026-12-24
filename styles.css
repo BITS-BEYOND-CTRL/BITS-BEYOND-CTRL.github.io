@@ -114,3 +114,11 @@ body.assembled .portrait{opacity:1;transform:translate(-50%,0);transition:opacit
 .build-box:not(.built){opacity:1;transform:none}
 .build-box.building{animation:buildPulse .72s ease}
 @keyframes buildPulse{0%{opacity:.25;transform:translateY(20px) scale(.985)}100%{opacity:1;transform:none}}
+
+/* v8.1.2 mobile hero visibility */
+.giant{z-index:1}.portrait{z-index:2}#patrol{z-index:6}
+@media(max-width:640px){
+ .giant{font-size:15.5vw;top:10%;opacity:.95}
+ .portrait{width:62vw;height:52svh;bottom:30%}
+ #patrol{display:block}
+}
