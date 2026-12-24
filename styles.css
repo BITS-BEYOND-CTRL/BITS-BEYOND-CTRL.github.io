@@ -195,3 +195,11 @@ footer{margin-top:110px}.footer-name{font-family:Impact,"Arial Narrow Bold",sans
 @media(hover:none){
  .project-panel:hover,.about-card:hover,.skill-strip span:hover,.currently:hover{transform:none}
 }
+
+/* v4.2.1 iPhone hero visibility */
+@media(max-width:680px){
+ .giant{z-index:1}
+ .giant .letter{opacity:1!important;transform:none!important;animation:none!important;color:#ff1e1e;background:none;-webkit-background-clip:border-box;background-clip:border-box}
+ .portrait-wrap{z-index:2;animation:none!important;opacity:1!important;translate:none!important;scale:none!important}
+ .portrait{mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important}
+}

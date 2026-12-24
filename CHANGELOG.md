@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.2.1] - 2026-12-24
+
+### Fixed
+
+- iPhone hero visibility: PORTFOLIO letters and portrait render immediately without mask/entrance opacity issues.
+
 ## [4.2.0] - 2026-12-24
 
 ### Fixed
