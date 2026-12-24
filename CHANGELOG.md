@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.0] - 2026-12-24
+
+### Added
+
+- JEE Study Mobile App v2.0.0 as selected work project 03.
+- Mobile phone product visual and repository/documentation links.
+- Updated metrics, profile, capabilities and roadmap for mobile development.
+
 ## [2.1.1] - 2026-12-24
 
 ### Fixed

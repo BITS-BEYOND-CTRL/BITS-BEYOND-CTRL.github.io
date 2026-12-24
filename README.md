@@ -26,3 +26,7 @@ live projects, skills, roadmap and building-in-public progress.
 Open `index.html`, or serve the folder with any static file server.
 
 See [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
+
+## Featured mobile project
+
+- [JEE Study Mobile App](https://github.com/BITS-BEYOND-CTRL/jee-study-mobile-app) — React Native + Expo + TypeScript app with all 54 JEE units, flashcards, focus timer and mock analytics.

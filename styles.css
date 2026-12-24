@@ -345,3 +345,22 @@ section[id]{scroll-margin-top:92px}
   .hero-metrics{grid-template-columns:minmax(0,1fr)}
   .dashboard-mock{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Mobile app selected-work visual */
+.visual-mobile{background:linear-gradient(145deg,#0b1020,#172554 58%,#6d4bd8);display:grid;place-items:center}
+.phone-mock{
+  width:min(330px,100%);background:#0b1020;color:#f3f6ff;border:1px solid rgba(255,255,255,.22);
+  border-radius:38px;padding:18px;box-shadow:0 28px 65px rgba(0,0,0,.35)
+}
+.phone-notch{width:92px;height:22px;background:#050816;border-radius:999px;margin:0 auto 18px}
+.phone-eyebrow{color:#7d9bff;font-size:.72rem;font-weight:950;letter-spacing:.14em;text-transform:uppercase;margin:0 0 6px}
+.phone-mock h4{font-size:1.85rem;line-height:1.08;letter-spacing:-.045em;margin:0 0 16px}
+.phone-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phone-stats div{background:#121a2d;border:1px solid #263453;border-radius:18px;padding:14px}
+.phone-stats strong{display:block;font-size:1.65rem;line-height:1.1}
+.phone-stats span,.phone-card small{color:#a8b3c7}
+.phone-card{background:#121a2d;border:1px solid #263453;border-radius:18px;padding:16px;margin-top:10px;display:grid;gap:4px}
+.phone-card span{color:#7d9bff;font-size:.72rem;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
+.phone-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;border-top:1px solid #263453;margin:16px -18px -18px;padding:11px 8px 14px;text-align:center}
+.phone-tabs span{color:#a8b3c7;font-size:.68rem;font-weight:900;border-radius:12px;padding:7px 2px}
+.phone-tabs .active{color:#7d9bff;background:#1b2a52}
