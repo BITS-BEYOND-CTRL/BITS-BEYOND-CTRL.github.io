@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.0.0] - 2026-12-24
+
+### Changed
+
+- Rebuilt the portfolio hero as an original scroll-driven editorial experience inspired by the reference Ak shared.
+- Added a pastel warm-to-cool stage, centred charcoal pill navigation, white arrow actions, italic heading accents and HUD annotations.
+- Added a canvas centrepiece that transforms from an abstract portrait form into a radiant strand sphere while scrolling.
+- Preserved all three projects, all-device responsive layout and reduced-motion support.
+
 ## [2.2.0] - 2026-12-24
 
 ### Added
