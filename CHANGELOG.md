@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.0.0] - 2026-12-24
+
+### Added
+
+- Frame-matched intro sequence from Ak's reference video: red NP core, cursor explosion/convergence, wireframe-to-filled hero, outline-to-gradient PORTFOLIO fill, dimension labels, action cursor tags, clip reveals and circular contact cursor formation.
+
 ## [5.0.1] - 2026-12-24
 
 ### Fixed

@@ -113,3 +113,23 @@ if(cloudWrap&&matchMedia("(pointer:fine)").matches&&!reduced){
   });
   cloudWrap.addEventListener("pointerleave",()=>$$(".cloud-cursor",cloudWrap).forEach(c=>c.style.translate="0 0"));
 }
+
+// v6 intro cursor explosion / convergence
+const introBox=$(".intro-cursors");
+if(introBox){
+  const cols=["#facc15","#f472b6","#38bdf8","#a3e635","#fb923c","#a78bfa","#22d3ee","#f87171"];
+  for(let i=0;i<64;i++){
+    const c=document.createElement("i");c.className="intro-cursor";
+    const a=Math.random()*Math.PI*2,dist=24+Math.random()*38,orbit=15+Math.random()*17;
+    c.style.background=cols[i%cols.length];c.style.color=cols[i%cols.length];
+    c.style.setProperty("--x",Math.cos(a)*dist+"vmin");c.style.setProperty("--y",Math.sin(a)*dist*.72+"vmin");
+    c.style.setProperty("--ox",Math.cos(a)*orbit+"vmin");c.style.setProperty("--oy",Math.sin(a)*orbit*.62+"vmin");
+    c.style.setProperty("--r",(Math.random()*360)+"deg");c.style.setProperty("--d",(Math.random()*.35)+"s");
+    introBox.appendChild(c);
+  }
+  setTimeout(()=>$("#intro")?.remove(),4100);
+}
+// Dimension labels + action cursor wording from reference
+$$(".currently,.stats .card,.about-card").forEach((el,i)=>el.dataset.size=`${Math.round(el.clientWidth)} × ${Math.round(el.clientHeight)}`);
+const actions=["laying out","filling in","wireframing","adding content","styling","reviewing","placing","building"];
+$$(".roam-cursor b").forEach((b,i)=>{b.textContent=actions[i%actions.length]});
