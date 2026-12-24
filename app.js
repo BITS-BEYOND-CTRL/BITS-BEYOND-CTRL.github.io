@@ -53,3 +53,35 @@ if(orbit){
   requestAnimationFrame(spin)})(0);
 }
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+
+// v8.1 motion upgrades
+(function(){
+ if(reduced){document.body.classList.add("assembled");return}
+ // Split giant letters for mask rise
+ const giant=$(".giant");
+ if(giant)giant.innerHTML=[...giant.textContent].map((c,i)=>`<span class="gl" style="animation-delay:${1.55+i*.055}s">${c}</span>`).join("");
+ // Scroll lock during splash, assemble hero after
+ document.body.classList.add("locked");
+ setTimeout(()=>{document.body.classList.remove("locked");document.body.classList.add("assembled")},2200);
+ const replay=$("#replay");
+ if(replay)replay.addEventListener("click",()=>{document.body.classList.remove("assembled");document.body.classList.add("locked");
+  setTimeout(()=>{document.body.classList.remove("locked");document.body.classList.add("assembled")},2650)});
+ // Mouse parallax with damped rAF interpolation
+ let tx=0,ty=0,cx=0,cy=0;
+ addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;
+  tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2},{passive:true});
+ (function par(){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;
+  if(giant)giant.style.translate=`${cx*12}px ${cy*8}px`;
+  const p=$(".portrait");if(p)p.style.translate=`${cx*-6}px ${cy*-4}px`;
+  requestAnimationFrame(par)})();
+ // Progress bar under big counter
+ const sticky=$(".sticky");
+ if(sticky){const track=document.createElement("div");track.className="progress-track";
+  track.innerHTML='<div class="progress-bar"></div>';sticky.appendChild(track);
+  new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){$(".progress-bar").classList.add("go");o.disconnect()}}),{threshold:.4}).observe(sticky);}
+ // Counter-rotate orbital cursors so arrows point inward
+ const orbitEl=$("#orbit");
+ if(orbitEl)setInterval(()=>{const els=$$(".agent",orbitEl);const t=performance.now();
+  els.forEach((el,i)=>{const a=t/2600+i/els.length*Math.PI*2;
+   el.style.setProperty("--counter",(-a*180/Math.PI-90)+"deg")})},50);
+})();

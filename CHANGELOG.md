@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.1.0] - 2026-12-24
+
+### Added
+
+- Complete Agentic Build motion system: scroll-locked splash with double pulse rings and cursor trails, hero letter-mask reveal, mouse parallax, marquee hover-pause, project micro-interactions, scroll progress bar, timeline stagger and counter-rotating orbital cursor ring.
+
 ## [8.0.1] - 2026-12-24
 
 ### Fixed
