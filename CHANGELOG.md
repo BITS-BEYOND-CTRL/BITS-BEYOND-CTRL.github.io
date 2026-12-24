@@ -1,5 +1,11 @@
 # Changelog
 
+## [7.0.0] - 2026-12-24
+
+### Added
+
+- Build-on-scroll system matching the reference: every heading, paragraph, card, project and link starts as a wireframe box, cursor arrows fly to its corners, dimension label appears, text types in slowly, then the box fills — continuously as Ak scrolls.
+
 ## [6.0.0] - 2026-12-24
 
 ### Added

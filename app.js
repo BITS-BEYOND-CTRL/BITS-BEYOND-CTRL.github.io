@@ -133,3 +133,51 @@ if(introBox){
 $$(".currently,.stats .card,.about-card").forEach((el,i)=>el.dataset.size=`${Math.round(el.clientWidth)} × ${Math.round(el.clientHeight)}`);
 const actions=["laying out","filling in","wireframing","adding content","styling","reviewing","placing","building"];
 $$(".roam-cursor b").forEach((b,i)=>{b.textContent=actions[i%actions.length]});
+
+// v7 build-on-scroll: arrows -> box -> typing -> fill, for every block
+(function(){
+  const cols=["#facc15","#f472b6","#38bdf8","#a3e635","#fb923c","#a78bfa","#22d3ee"];
+  const items=$$(".section-head,.project,.about-card,.skill-strip,.contact-copy,.contact-bar,.social-strip,.currently,.stats .card,.hero-left,.hero-right");
+  const typeEls=$$(".section-head h2,.section-head p,.project h3,.project-desc p,.about-card h3,.about-card p,.contact-title,.contact-copy p,.currently h3,.currently p,.intro,.role");
+  const originals=new Map();
+  typeEls.forEach(el=>{originals.set(el,el.innerHTML);el.dataset.plain=el.textContent.replace(/\s+/g," ").trim()});
+  function typeIn(el){
+    const plain=el.dataset.plain;if(!plain)return Promise.resolve();
+    el.classList.add("typing");el.textContent="";
+    const speed=el.matches("h2,h3,.contact-title")?34:13;let i=0;
+    return new Promise(done=>{
+      (function step(){el.textContent=plain.slice(0,++i);
+        if(i<plain.length)setTimeout(step,speed);else{el.innerHTML=originals.get(el);el.classList.remove("typing");done()}})();
+    });
+  }
+  function flyCursors(el){
+    const r=el.getBoundingClientRect();
+    const corners=[[r.left,r.top],[r.right-17,r.top],[r.left,r.bottom-24],[r.right-17,r.bottom-24]];
+    corners.forEach(([x,y],i)=>{
+      const c=document.createElement("i");c.className="build-cursor";
+      c.style.background=cols[(i+Math.floor(Math.random()*7))%cols.length];c.style.color=c.style.background;
+      c.style.left=(innerWidth/2+(Math.random()-.5)*innerWidth*.8)+"px";
+      c.style.top=(innerHeight*.85+Math.random()*80)+"px";
+      document.body.appendChild(c);
+      requestAnimationFrame(()=>{c.style.left=x+"px";c.style.top=y+"px"});
+      setTimeout(()=>{c.style.opacity="0";setTimeout(()=>c.remove(),500)},1750+i*160);
+    });
+    const dim=document.createElement("span");dim.className="build-dim";
+    dim.textContent=`${Math.round(r.width)} × ${Math.round(r.height)}`;el.appendChild(dim);
+    setTimeout(()=>dim.remove(),2600);
+  }
+  async function build(el){
+    if(el.dataset.built)return;el.dataset.built="1";
+    el.classList.add("building");flyCursors(el);
+    await new Promise(r=>setTimeout(r,1050));
+    const inside=typeEls.filter(t=>el.contains(t));
+    for(const t of inside)await typeIn(t);
+    el.classList.remove("building");el.classList.add("built");
+  }
+  items.forEach(el=>el.classList.add("build-item"));
+  const bio=new IntersectionObserver(es=>{
+    es.forEach((e,i)=>{if(e.isIntersecting){bio.unobserve(e.target);setTimeout(()=>build(e.target),i*260)}});
+  },{threshold:.22,rootMargin:"0px 0px -8% 0px"});
+  // Hero builds right after intro; everything else as it scrolls into view
+  setTimeout(()=>items.forEach(el=>bio.observe(el)),3300);
+})();
