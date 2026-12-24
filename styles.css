@@ -83,3 +83,6 @@ header{background:rgba(7,7,7,.94)}
 .brand{display:flex;align-items:center;gap:11px}.logo-mark{width:40px;height:40px;filter:drop-shadow(0 0 12px rgba(255,30,30,.55))}
 .hero-logo{width:min(330px,62vw);height:auto;filter:drop-shadow(0 0 42px rgba(255,30,30,.5));animation:logoFloat 4s ease-in-out infinite alternate}
 @keyframes logoFloat{to{transform:translateY(-14px) rotate(-2deg)}}
+
+.hero-art.cutout{background:radial-gradient(circle at 50% 32%,rgba(255,30,30,.55),transparent 58%),linear-gradient(160deg,#1a0505,#070707 68%)}
+.cutout-img{height:min(74svh,760px);width:auto;max-width:92%;object-fit:contain;filter:drop-shadow(0 34px 55px rgba(0,0,0,.75)) drop-shadow(0 0 34px rgba(255,30,30,.28));animation:logoFloat 4.5s ease-in-out infinite alternate}
