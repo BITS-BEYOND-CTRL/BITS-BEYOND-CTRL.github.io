@@ -59,9 +59,9 @@ if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
   function draw(){
     ctx.clearRect(0,0,w,h);
     const mobile = w < 900;
-    const cx = mobile ? w*.5 : w*.62;
+    const cx = mobile ? w*.5 : w*.60;
     const cy = mobile ? h*.62 : h*.52;
-    const scale = Math.min(w,h) * (mobile ? .62 : .78);
+    const scale = Math.min(w,h) * (mobile ? .56 : .66);
     const morph = clamp01((progress-.18)/.64);
     const ease = morph*morph*(3-2*morph);
     const glow = ctx.createRadialGradient(cx,cy,0,cx,cy,scale*.72);

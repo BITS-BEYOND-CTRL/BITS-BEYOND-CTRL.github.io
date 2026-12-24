@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1] - 2026-12-24
+
+### Fixed
+
+- Restored sticky positioning for the scroll-driven hero.
+- Removed overlapping hero labels and reduced centrepiece clipping.
+
 ## [3.0.0] - 2026-12-24
 
 ### Changed

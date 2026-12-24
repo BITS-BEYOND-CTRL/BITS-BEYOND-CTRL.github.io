@@ -419,3 +419,14 @@ main{background:#fffaf6}.section{padding-top:clamp(90px,12vw,160px);padding-bott
  .brand-muted{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-copy-stage{transition:none}}
+
+/* v3.0.1 sticky/overlap fixes */
+html,body{overflow-x:clip}
+body{overflow-x:clip}
+main{overflow:visible}
+.scroll-hero{overflow:visible}
+.hero-stage{position:sticky;top:0}
+.hud-left-bottom{display:none}
+.hud-left-top{top:104px}
+.hero-metrics-stage{bottom:42px}
+@media(max-width:900px){.hero-metrics-stage{bottom:86px}}
