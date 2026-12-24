@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.2.0] - 2026-12-24
+
+### Fixed
+
+- iPhone Safari animation overlap/ghosting: mobile-safe motion, full PORTFOLIO word fit, stable hero stacking and touch-friendly reveals while keeping marquee, roaming cursors, portrait float and count-up.
+
 ## [4.1.1] - 2026-12-24
 
 ### Fixed

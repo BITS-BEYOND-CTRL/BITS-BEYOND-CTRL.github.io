@@ -167,3 +167,31 @@ footer{margin-top:110px}.footer-name{font-family:Impact,"Arial Narrow Bold",sans
 .giant{display:flex;justify-content:center;align-items:flex-start;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#ff1e1e}
 .giant .letter{flex:0 0 auto;background:linear-gradient(180deg,#ffd9d2 0%,#ff6a55 24%,#ff1e1e 52%,#8f0606 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .roam-cursor b{color:#050505!important;font-weight:900;text-shadow:none}
+
+/* v4.2 iPhone-safe motion + layout */
+@media(max-width:680px){
+ .hero{min-height:auto;padding:96px 18px 84px}
+ .giant{font-size:12.6vw;top:92px;left:50%;width:100%;letter-spacing:-.04em}
+ .giant .letter{animation-duration:.55s}
+ .portrait-wrap{width:54vw;height:42svh;top:150px;right:0;left:auto;transform:none;opacity:.94}
+ .hero-left{margin-top:35svh;width:100%;animation:none}
+ .hero-right{margin-top:34px;animation:none}
+ .selection{animation:none;clip-path:none}
+ .handle{animation:none}
+ .reveal{opacity:1;transform:none;transition:none}
+ .section-head h2,.contact-title{font-size:clamp(3.4rem,15.5vw,5.4rem)}
+ .project-head{grid-template-columns:1fr auto}
+ .project h3{font-size:2rem}
+ .metric strong{font-size:2.2rem}
+ .circle-link{width:46px;height:46px}
+ .project-panel{min-height:300px}
+ .panel-ui,.formula-ui,.phone-ui{width:58%}
+ .cursor-cloud{height:340px}
+ .roam-cursor b{font-size:.6rem}
+ .marquee-track{animation-duration:18s}
+ .portrait{animation:portraitFloat 5s ease-in-out infinite alternate}
+ .stats .card{animation-duration:.55s}
+}
+@media(hover:none){
+ .project-panel:hover,.about-card:hover,.skill-strip span:hover,.currently:hover{transform:none}
+}
