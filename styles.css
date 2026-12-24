@@ -64,3 +64,11 @@ header{background:rgba(7,7,7,.94)}
  .skill{min-height:190px}.skill h3{margin-top:34px}
  .about-photo img{height:520px}
 }
+
+.life-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.life{border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:26px;min-height:230px;background:rgba(255,255,255,.03);transition:border-color .3s,transform .3s}
+.life:hover{border-color:#ff1e1e;transform:translateY(-7px) rotate(-1deg)}
+.life span{color:#ff1e1e;font:600 .65rem "JetBrains Mono",monospace;letter-spacing:.18em}
+.life h3{font-size:1.8rem;margin:52px 0 10px}.life p{color:#999;line-height:1.55}
+@media(max-width:900px){.life-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.life-grid{grid-template-columns:1fr}.life{min-height:180px}.life h3{margin-top:30px}}
