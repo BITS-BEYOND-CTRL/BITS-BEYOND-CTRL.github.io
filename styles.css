@@ -86,3 +86,7 @@ header{background:rgba(7,7,7,.94)}
 
 .hero-art.cutout{background:radial-gradient(circle at 50% 32%,rgba(255,30,30,.55),transparent 58%),linear-gradient(160deg,#1a0505,#070707 68%)}
 .cutout-img{height:min(74svh,760px);width:auto;max-width:92%;object-fit:contain;filter:drop-shadow(0 34px 55px rgba(0,0,0,.75)) drop-shadow(0 0 34px rgba(255,30,30,.28));animation:logoFloat 4.5s ease-in-out infinite alternate}
+
+.hero-photo2{position:relative;margin:0;border-radius:28px;overflow:hidden;transform:rotate(2deg);border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 60px rgba(255,30,30,.18)}
+.hero-photo2 img{width:100%;height:min(78svh,800px);object-fit:cover;object-position:center 18%;display:block;filter:contrast(1.06) saturate(.88)}
+.hero-photo2 figcaption{position:absolute;left:18px;bottom:16px;font:600 .62rem "JetBrains Mono",monospace;letter-spacing:.2em;background:rgba(0,0,0,.55);padding:8px 11px;border-radius:99px}
