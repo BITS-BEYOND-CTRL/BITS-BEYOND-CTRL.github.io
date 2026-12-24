@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.0.0] - 2026-12-24
+
+### Added
+
+- 3D interactive rebuild: Three.js WebGL particle torus-knot + starfield reacting to pointer/scroll, GSAP ScrollTrigger choreography, 3D tilt cards, magnetic CTA, cursor glow.
+
 ## [8.1.1] - 2026-12-24
 
 ### Fixed

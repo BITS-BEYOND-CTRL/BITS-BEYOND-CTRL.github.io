@@ -122,3 +122,10 @@ body.assembled .portrait{opacity:1;transform:translate(-50%,0);transition:opacit
  .portrait{width:62vw;height:52svh;bottom:30%}
  #patrol{display:block}
 }
+
+/* v9 3D interactive */
+#webgl{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.cursor-glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(circle,rgba(255,30,30,.16),transparent 65%);transform:translate(-50%,-50%);left:50%;top:40%}
+.hero-left,.hero-right{z-index:5}
+.principle,.tool,.project{transform-style:preserve-3d;will-change:transform}
+.section h2{transform-origin:left center}
