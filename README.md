@@ -1,0 +1,27 @@
+# Ak — Developer Portfolio
+
+Professional developer portfolio for Ak (`BITS-BEYOND-CTRL`), showcasing
+live projects, skills, roadmap and building-in-public progress.
+
+## Featured projects
+
+- **JEE Revision Tracker** — complete 54-unit JEE study system with
+  spaced revision, mock analytics, secure backups and a lo-fi focus room.
+- **JEE Formula & PYQ Vault** — 100 formula flashcards, weak-formula
+  revision, PYQ logging, advanced analytics and an animated lo-fi room.
+
+## Features
+
+- Animated hero, typing effect, floating profile cards and scroll reveals
+- Dark/light theme with saved preference
+- Animated project previews and skill meters
+- Responsive layout for Mac, Windows, Linux, Android and iOS
+- Installable PWA with offline support after the first visit
+- No backend, analytics, advertising or trackers
+- Restrictive Content Security Policy and no-referrer policy
+
+## Run locally
+
+Open `index.html`, or serve the folder with any static file server.
+
+See [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
