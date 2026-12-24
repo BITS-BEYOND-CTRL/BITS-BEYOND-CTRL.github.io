@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.0.1] - 2026-12-24
+
+### Fixed
+
+- Roaming cursor labels render as solid coloured pills without ghost text.
+
 ## [5.0.0] - 2026-12-24
 
 ### Added

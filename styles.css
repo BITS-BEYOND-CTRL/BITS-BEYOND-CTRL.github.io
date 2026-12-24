@@ -240,3 +240,8 @@ footer{margin-top:110px}.footer-name{font-family:Impact,"Arial Narrow Bold",sans
  .reveal.visible{opacity:1;transform:none}
  .marquee-track{animation-duration:11s}
 }
+
+/* v5.0.1 solid cursor pills */
+.roam-cursor{display:flex!important;align-items:flex-start}
+.roam-cursor i{flex:0 0 auto}
+.roam-cursor b{display:inline-block!important;animation:none!important;translate:none!important;rotate:none!important;color:#050505!important;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.4)}
