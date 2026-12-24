@@ -12,8 +12,9 @@ live projects, skills, roadmap and building-in-public progress.
 
 ## Features
 
-- Animated hero, typing effect, floating profile cards and scroll reveals
+- Calm professional editorial layout with stable mobile rendering
 - Dark/light theme with saved preference
+- Selected-work case studies, principles, capabilities and delivery process
 - Animated project previews and skill meters
 - Responsive layout for Mac, Windows, Linux, Android and iOS
 - Installable PWA with offline support after the first visit

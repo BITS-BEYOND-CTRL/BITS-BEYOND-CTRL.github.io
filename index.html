@@ -3,133 +3,168 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Ak — developer portfolio. Building useful, secure and animated web experiences, including JEE Revision Tracker and JEE Formula & PYQ Vault.">
+  <meta name="description" content="Ak is an aspiring developer building secure, useful and polished web products. Explore JEE Revision Tracker and JEE Formula & PYQ Vault.">
   <meta name="theme-color" content="#0b1020">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Ak — Developer Portfolio</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
-  <header class="nav wrap">
-    <a class="brand" href="#top" aria-label="Ak home"><span class="brand-mark">A</span><span>Ak<span class="brand-dot">.</span></span></a>
-    <nav aria-label="Primary">
-      <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#roadmap">Roadmap</a><a href="#contact">Contact</a>
-    </nav>
-    <div class="nav-actions">
-      <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle colour theme">◐</button>
-      <a class="button small" href="https://github.com/BITS-BEYOND-CTRL" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Ak portfolio home"><span class="brand-mark">A</span><span>Ak</span><span class="brand-muted">/ BITS-BEYOND-CTRL</span></a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#work">Work</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#process">Process</a><a href="#roadmap">Roadmap</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-button" id="themeToggle" type="button" aria-label="Toggle colour theme">Theme</button>
+        <a class="button button-dark button-small" href="https://github.com/BITS-BEYOND-CTRL" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero wrap">
-      <div class="hero-copy reveal">
-        <p class="eyebrow"><span class="status-dot"></span> Building in public · India</p>
-        <h1>I build useful web experiences with <span class="gradient-text">code, curiosity</span> and discipline.</h1>
-        <p class="lede">I’m <strong>Ak</strong>, a JEE aspirant and aspiring developer turning real study problems into polished, secure and animated products.</p>
-        <p class="typing-line"><span>&gt;</span> <span id="typingText">shipping JEE Revision Tracker</span><span class="cursor">_</span></p>
+  <main id="main">
+    <section class="hero wrap" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="availability-dot"></span> Building in public · India</p>
+        <h1>Useful software, built with discipline.</h1>
+        <p class="hero-lede">I’m <strong>Ak</strong>, a JEE aspirant and aspiring developer. I turn real study problems into secure, polished web products — then publish, test and improve them in public.</p>
         <div class="button-row">
-          <a class="button primary" href="#projects">Explore my work</a>
-          <a class="button" href="https://bits-beyond-ctrl.github.io/jee-revision-tracker/" target="_blank" rel="noopener noreferrer">Open live project ↗</a>
+          <a class="button button-primary" href="#work">View selected work</a>
+          <a class="button button-secondary" href="https://github.com/BITS-BEYOND-CTRL" target="_blank" rel="noopener noreferrer">Explore GitHub ↗</a>
         </div>
-        <div class="hero-stats">
-          <article><strong data-count="54">0</strong><span>JEE units covered</span></article>
-          <article><strong data-count="100">0</strong><span>formula flashcards built</span></article>
-          <article><strong data-count="2">0</strong><span>live GitHub projects</span></article>
-        </div>
+        <dl class="hero-metrics">
+          <div><dt>02</dt><dd>live products</dd></div>
+          <div><dt>54</dt><dd>JEE units covered</dd></div>
+          <div><dt>100</dt><dd>formula flashcards</dd></div>
+          <div><dt>05</dt><dd>platforms supported</dd></div>
+        </dl>
       </div>
-      <div class="hero-visual reveal" aria-label="Animated developer workspace illustration">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="profile-card">
-          <div class="avatar">AK</div>
-          <p class="profile-role">Aspiring Developer</p>
-          <h2>BITS-BEYOND-CTRL</h2>
-          <p>Student by day. Builder by curiosity.</p>
-          <div class="profile-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub</span></div>
-        </div>
-        <div class="floating-card card-code"><small>currently</small><strong>Building in public</strong></div>
-        <div class="floating-card card-focus"><small>focus</small><strong>JEE Main 2027</strong></div>
-        <div class="floating-card card-ship"><small>latest ship</small><strong>Lo-fi Focus Room</strong></div>
-      </div>
+      <aside class="profile-panel" aria-label="Developer profile summary">
+        <div class="profile-top"><span class="avatar">AK</span><span class="profile-status">Currently building</span></div>
+        <p class="profile-label">Aspiring developer</p>
+        <h2>BITS-BEYOND-CTRL</h2>
+        <p>Student by day. Builder by curiosity. Focused on frontend craft, product thinking, privacy and reliable delivery.</p>
+        <ul class="profile-list">
+          <li><span>Focus</span><strong>JEE Main 2027 + web development</strong></li>
+          <li><span>Latest ship</span><strong>Formula Vault v2.0.0</strong></li>
+          <li><span>Approach</span><strong>Build · publish · measure · improve</strong></li>
+        </ul>
+        <div class="tag-row"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub</span><span>PWA</span></div>
+      </aside>
     </section>
 
-    <section class="section wrap" id="about">
-      <div class="section-heading reveal"><p class="eyebrow">About</p><h2>Learning by building things that solve real problems.</h2></div>
-      <div class="about-grid">
-        <article class="panel reveal"><h3>Who I am</h3><p>I’m preparing for JEE Main while learning software development through practical projects. Instead of only following tutorials, I build tools I can actually use, publish them, improve them and document the process.</p></article>
-        <article class="panel reveal"><h3>How I build</h3><p>I care about clean interfaces, responsive design, privacy, security and small details that make software feel alive — from smooth animations to offline support.</p></article>
-        <article class="panel reveal"><h3>What I’m aiming for</h3><p>My goal is to grow into a strong engineer who can design, build and ship complete products across web, mobile and backend systems.</p></article>
+    <section class="section wrap" id="work">
+      <div class="section-heading">
+        <p class="eyebrow">Selected work</p>
+        <h2>Products people can open and use today.</h2>
+        <p>Each project solves a real problem, ships as a live website, and is documented with a professional README, changelog and security notes.</p>
+      </div>
+
+      <article class="project">
+        <div class="project-visual visual-tracker" aria-hidden="true">
+          <div class="browser-bar"><span></span><span></span><span></span><em>jee-revision-tracker</em></div>
+          <div class="dashboard-mock">
+            <div class="mock-sidebar"><strong>JEE Tracker</strong><span class="active">Today</span><span>Syllabus</span><span>Mocks</span><span>Mistakes</span></div>
+            <div class="mock-main"><div class="mock-score"><small>Readiness</small><strong>54 units</strong></div><div class="mock-bars"><i style="--w:82%"></i><i style="--w:68%"></i><i style="--w:74%"></i></div><div class="mock-room"><span class="mock-moon"></span><span class="mock-city"></span><span class="mock-lamp"></span></div></div>
+          </div>
+        </div>
+        <div class="project-copy">
+          <p class="project-meta">01 · Live product · v1.6.0</p>
+          <h3>JEE Revision Tracker</h3>
+          <p>A complete private study system covering all 54 JEE Main Paper 1 units, with spaced revision, readiness scoring, mock analytics, mistake tracking and an animated lo-fi focus room.</p>
+          <ul class="check-list"><li>Complete Physics, Chemistry and Maths syllabus</li><li>Secure local storage, encrypted backups and PIN lock</li><li>Offline, installable and cross-platform</li></ul>
+          <div class="tag-row"><span>JavaScript</span><span>PWA</span><span>Web Audio</span><span>Security</span></div>
+          <div class="button-row"><a class="button button-primary" href="https://bits-beyond-ctrl.github.io/jee-revision-tracker/" target="_blank" rel="noopener noreferrer">Live website ↗</a><a class="button button-secondary" href="https://github.com/BITS-BEYOND-CTRL/jee-revision-tracker" target="_blank" rel="noopener noreferrer">Source code ↗</a></div>
+        </div>
+      </article>
+
+      <article class="project project-reverse">
+        <div class="project-copy">
+          <p class="project-meta">02 · Live product · v2.0.0</p>
+          <h3>JEE Formula & PYQ Vault</h3>
+          <p>A focused recall system with 100 formula flashcards, confidence-based spaced revision, weak-formula queues, PYQ practice logging and advanced accuracy analytics.</p>
+          <ul class="check-list"><li>Flashcards, daily challenge and 60-second sprint</li><li>PYQ accuracy trend, pace and weakest-chapter insights</li><li>Animated lo-fi room with generated music and rain</li></ul>
+          <div class="tag-row"><span>Flashcards</span><span>Analytics</span><span>Local-first</span><span>Animation</span></div>
+          <div class="button-row"><a class="button button-primary" href="https://bits-beyond-ctrl.github.io/jee-formula-pyq-vault/" target="_blank" rel="noopener noreferrer">Live website ↗</a><a class="button button-secondary" href="https://github.com/BITS-BEYOND-CTRL/jee-formula-pyq-vault" target="_blank" rel="noopener noreferrer">Source code ↗</a></div>
+        </div>
+        <div class="project-visual visual-vault" aria-hidden="true">
+          <div class="browser-bar"><span></span><span></span><span></span><em>jee-formula-pyq-vault</em></div>
+          <div class="vault-mock">
+            <div class="formula-card-mock"><small>Physics · Rotational Motion</small><strong>τ = r × F</strong><span>Tap to reveal conditions and traps</span></div>
+            <div class="vault-stats"><div><strong>100</strong><span>cards</span></div><div><strong>80%</strong><span>PYQ accuracy</span></div><div><strong>14d</strong><span>activity</span></div></div>
+            <div class="trend-mock"><i style="--h:42%"></i><i style="--h:58%"></i><i style="--h:51%"></i><i style="--h:72%"></i><i style="--h:86%"></i></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section section-muted" id="about">
+      <div class="wrap about-layout">
+        <div class="section-heading"><p class="eyebrow">About</p><h2>Learning engineering by shipping real work.</h2></div>
+        <div class="about-copy">
+          <p>I’m preparing for JEE Main while learning software development through practical projects. Instead of stopping at tutorials, I identify a problem, design a solution, build it, publish it and keep improving it.</p>
+          <p>My current focus is frontend development, product design, privacy-conscious architecture and the discipline of professional delivery: clear commits, changelogs, documentation and verified releases.</p>
+        </div>
+        <div class="principles">
+          <article><span>01</span><h3>Useful first</h3><p>Every feature must solve a real study or workflow problem.</p></article>
+          <article><span>02</span><h3>Private by default</h3><p>Local-first data, no trackers and no unnecessary accounts.</p></article>
+          <article><span>03</span><h3>Ship and improve</h3><p>Publish early, verify on real devices and refine with feedback.</p></article>
+        </div>
       </div>
     </section>
 
     <section class="section wrap" id="skills">
-      <div class="section-heading reveal"><p class="eyebrow">Skills</p><h2>Current toolkit, growing every project.</h2></div>
-      <div class="skills-grid">
-        <article class="skill-card reveal"><span class="skill-icon">&lt;/&gt;</span><h3>Frontend</h3><p>HTML, CSS, JavaScript, responsive layouts, animations and accessible interfaces.</p><div class="meter"><span style="--level:78%"></span></div></article>
-        <article class="skill-card reveal"><span class="skill-icon">◈</span><h3>Product Design</h3><p>Dashboards, focus experiences, dark mode, micro-interactions and mobile-first UX.</p><div class="meter"><span style="--level:72%"></span></div></article>
-        <article class="skill-card reveal"><span class="skill-icon">⬡</span><h3>Git & GitHub</h3><p>Repositories, commits, GitHub Pages, changelogs and building in public.</p><div class="meter"><span style="--level:68%"></span></div></article>
-        <article class="skill-card reveal"><span class="skill-icon">⬢</span><h3>Security & Privacy</h3><p>CSP, input validation, encrypted backups, local-first storage and safe imports.</p><div class="meter"><span style="--level:64%"></span></div></article>
-      </div>
-      <div class="tech-cloud reveal" aria-label="Technologies"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>PWA</span><span>Git</span><span>GitHub Pages</span><span>Web Audio</span><span>LocalStorage</span><span>Responsive Design</span><span>Accessibility</span></div>
-    </section>
-
-    <section class="section wrap" id="projects">
-      <div class="section-heading reveal"><p class="eyebrow">Featured project</p><h2>Shipped, live and improving.</h2></div>
-      <article class="project-card reveal">
-        <div class="project-preview" aria-hidden="true">
-          <div class="preview-window"><div class="preview-top"><span></span><span></span><span></span></div><div class="preview-room"><div class="preview-moon"></div><div class="preview-city"><i></i><i></i><i></i><i></i></div><div class="preview-desk"></div><div class="preview-cat"></div><div class="preview-lamp"></div></div></div>
-        </div>
-        <div class="project-copy">
-          <p class="project-kicker">Live project 01 · v1.6.0</p>
-          <h3>JEE Revision Tracker</h3>
-          <p>A complete private study system for JEE Main with all 54 syllabus units, spaced revision, mock analytics, mistake tracking, secure backups and an animated lo-fi focus room with generated music and rain.</p>
-          <ul class="feature-list"><li>54 official syllabus units</li><li>Cross-platform PWA</li><li>Encrypted backups</li><li>Offline support</li></ul>
-          <div class="button-row"><a class="button primary" href="https://bits-beyond-ctrl.github.io/jee-revision-tracker/" target="_blank" rel="noopener noreferrer">Live website ↗</a><a class="button" href="https://github.com/BITS-BEYOND-CTRL/jee-revision-tracker" target="_blank" rel="noopener noreferrer">Source code ↗</a></div>
-        </div>
-      </article>
-      <article class="project-card reverse reveal">
-        <div class="project-copy">
-          <p class="project-kicker">Live project 02 · v2.0.0</p>
-          <h3>JEE Formula & PYQ Vault</h3>
-          <p>An animated lo-fi formula room with 100 flashcards, confidence ratings, spaced revision, weak-formula queues, PYQ logging and advanced accuracy analytics.</p>
-          <ul class="feature-list"><li>100 formula cards</li><li>Lo-fi focus room</li><li>PYQ analytics</li><li>Spaced revision</li></ul>
-          <div class="button-row"><a class="button primary" href="https://bits-beyond-ctrl.github.io/jee-formula-pyq-vault/" target="_blank" rel="noopener noreferrer">Live website ↗</a><a class="button" href="https://github.com/BITS-BEYOND-CTRL/jee-formula-pyq-vault" target="_blank" rel="noopener noreferrer">Source code ↗</a></div>
-        </div>
-        <div class="project-preview vault-preview" aria-hidden="true">
-          <div class="preview-window"><div class="preview-top"><span></span><span></span><span></span></div><div class="preview-vault"><div class="vault-card-mini">τ = r × F</div><div class="vault-card-mini second">ΔG = ΔH − TΔS</div><div class="vault-ring-mini">100</div></div></div>
-        </div>
-      </article>
-      <div class="next-grid">
-        <article class="mini-project reveal"><p>Next</p><h3>Developer Portfolio</h3><span>This website — presenting projects, skills and progress.</span></article>
-        <article class="mini-project reveal"><p>Planned</p><h3>FastAPI Backend</h3><span>REST APIs, authentication and database-backed services.</span></article>
-        <article class="mini-project reveal"><p>Planned</p><h3>Mobile App</h3><span>A cross-platform study companion for Android and iOS.</span></article>
+      <div class="section-heading"><p class="eyebrow">Capabilities</p><h2>A practical toolkit, growing with every release.</h2></div>
+      <div class="skills-table">
+        <article><h3>Frontend development</h3><p>Semantic HTML, modern CSS, JavaScript, responsive layouts and accessible interfaces.</p><span>HTML · CSS · JavaScript</span></article>
+        <article><h3>Product design</h3><p>Dashboards, focus experiences, dark mode, micro-interactions and mobile-first UX.</p><span>UX · UI · Design systems</span></article>
+        <article><h3>Delivery</h3><p>Git, GitHub Pages, professional commits, changelogs and release verification.</p><span>Git · GitHub · PWA</span></article>
+        <article><h3>Security & privacy</h3><p>CSP, input validation, encrypted backups, local-first storage and safe imports.</p><span>CSP · Validation · Privacy</span></article>
       </div>
     </section>
 
-    <section class="section wrap" id="roadmap">
-      <div class="section-heading reveal"><p class="eyebrow">Roadmap</p><h2>From first project to full-stack builder.</h2></div>
-      <ol class="timeline">
-        <li class="done reveal"><span>01</span><div><h3>Ship a real web product</h3><p>JEE Revision Tracker — live on GitHub Pages.</p></div></li>
-        <li class="current reveal"><span>02</span><div><h3>Build a professional portfolio</h3><p>Presenting two live projects, skills and progress clearly.</p></div></li>
-        <li class="reveal"><span>03</span><div><h3>Learn backend development</h3><p>Python, FastAPI, databases and authentication.</p></div></li>
-        <li class="reveal"><span>04</span><div><h3>Build for mobile</h3><p>Turn useful web ideas into Android and iOS experiences.</p></div></li>
+    <section class="section wrap" id="process">
+      <div class="section-heading"><p class="eyebrow">Process</p><h2>How each project gets built.</h2></div>
+      <ol class="process-list">
+        <li><span>01</span><div><h3>Define the problem</h3><p>Start with the user’s actual workflow and the smallest useful outcome.</p></div></li>
+        <li><span>02</span><div><h3>Design the experience</h3><p>Plan hierarchy, states, mobile behaviour and accessibility before decoration.</p></div></li>
+        <li><span>03</span><div><h3>Build securely</h3><p>Use simple architecture, validated data and privacy-conscious defaults.</p></div></li>
+        <li><span>04</span><div><h3>Verify and release</h3><p>Test key flows, publish, check the live site and document the release.</p></div></li>
       </ol>
     </section>
 
+    <section class="section wrap" id="roadmap">
+      <div class="section-heading"><p class="eyebrow">Roadmap</p><h2>From live web products to full-stack builder.</h2></div>
+      <div class="roadmap-grid">
+        <article class="roadmap-card done"><p>Completed</p><h3>Ship real web products</h3><span>JEE Revision Tracker and Formula Vault are live.</span></article>
+        <article class="roadmap-card current"><p>In progress</p><h3>Professional portfolio</h3><span>Presenting work, process and progress clearly.</span></article>
+        <article class="roadmap-card"><p>Next</p><h3>Backend development</h3><span>Python, FastAPI, databases and authentication.</span></article>
+        <article class="roadmap-card"><p>Later</p><h3>Mobile experiences</h3><span>Turn useful web ideas into Android and iOS apps.</span></article>
+      </div>
+    </section>
+
     <section class="section wrap" id="contact">
-      <div class="contact-card reveal">
-        <p class="eyebrow">Contact</p><h2>Let’s build something useful.</h2>
-        <p>The best place to see my current work and progress is GitHub.</p>
-        <div class="button-row center"><a class="button primary" href="https://github.com/BITS-BEYOND-CTRL" target="_blank" rel="noopener noreferrer">Visit GitHub ↗</a><button class="button" id="copyGithub" type="button">Copy GitHub link</button></div>
+      <div class="contact-panel">
+        <p class="eyebrow">Contact</p>
+        <h2>Let’s build something useful.</h2>
+        <p>The best place to see my current work, releases and progress is GitHub.</p>
+        <div class="button-row center">
+          <a class="button button-primary" href="https://github.com/BITS-BEYOND-CTRL" target="_blank" rel="noopener noreferrer">Visit GitHub ↗</a>
+          <button class="button button-secondary" id="copyGithub" type="button">Copy GitHub link</button>
+        </div>
         <p class="copy-status" id="copyStatus" role="status"></p>
       </div>
     </section>
   </main>
-  <footer class="wrap"><span>© <span id="year"></span> Ak · BITS-BEYOND-CTRL</span><a href="#top">Back to top ↑</a></footer>
-  <script src="app.js?v=2"></script>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner"><span>© <span id="year"></span> Ak · BITS-BEYOND-CTRL</span><span>Designed and built in public.</span><a href="#top">Back to top ↑</a></div>
+  </footer>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

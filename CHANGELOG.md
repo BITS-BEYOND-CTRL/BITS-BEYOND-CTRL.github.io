@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0] - 2026-12-24
+
+### Changed
+
+- Complete professional redesign with a calm editorial layout.
+- Removed glitch-prone fixed ambient effects, floating cards, typing
+  animation, scroll-reveal transforms and animated counters.
+- Added selected-work case studies, principles, capabilities table,
+  delivery process and a clearer roadmap.
+- Improved iPhone Safari stability, typography, spacing and navigation.
+
 ## [1.0.1] - 2026-12-24
 
 ### Fixed
