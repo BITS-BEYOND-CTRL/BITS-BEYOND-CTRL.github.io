@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.0.0] - 2026-12-24
+
+### Added
+
+- Full Short-style motion on iPhone/Chrome and every device: looping letter wave, floating portrait, wandering cursor tags, faster roaming swarm, selection pulse, card entrance, marquee, panel shine, heading reveals and animated cursor cloud.
+
 ## [4.2.1] - 2026-12-24
 
 ### Fixed

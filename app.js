@@ -1,7 +1,7 @@
 "use strict";
 const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
 $("#year").textContent=new Date().getFullYear();
-const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced=false; // Ak explicitly requested full motion on every device
 
 // Reveal on scroll
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target)}}),{threshold:.14});
@@ -36,7 +36,7 @@ $$("[data-swarm]").forEach((box,boxIndex)=>{
     const colour=colours[(i+boxIndex*3)%colours.length];
     el.innerHTML=`<i style="background:${colour}"></i><b style="background:${colour}">${names[(i+boxIndex*5)%names.length]}</b>`;
     box.appendChild(el);
-    let x=Math.random(),y=Math.random(),tx=Math.random(),ty=Math.random(),speed=.0016+Math.random()*.0028;
+    let x=Math.random(),y=Math.random(),tx=Math.random(),ty=Math.random(),speed=.004+Math.random()*.005;
     (function move(){
       x+=(tx-x)*speed*8;y+=(ty-y)*speed*8;
       if(Math.abs(tx-x)<.02&&Math.random()<.012){tx=Math.random();ty=Math.random()}
