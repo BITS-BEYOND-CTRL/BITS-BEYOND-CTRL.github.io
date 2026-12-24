@@ -74,3 +74,11 @@ footer{padding:30px clamp(18px,4vw,58px) 26px;overflow:hidden}
  .orbit{height:380px}.watermark{font-size:12.5vw;white-space:normal}.foot-row{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){#splash{display:none}.build-box:not(.built){opacity:1;transform:none}.marquee div{animation:none}}
+
+/* v8.0.1 polish */
+@media(max-width:900px){
+ .node{box-shadow:0 0 34px 12px rgba(255,30,30,.45)}
+ .giant{font-size:16.5vw;top:12%}
+ .portrait img{mask-image:none;-webkit-mask-image:none;border-radius:24px}
+ .hero-left{z-index:5}.hero-right{z-index:5}
+}

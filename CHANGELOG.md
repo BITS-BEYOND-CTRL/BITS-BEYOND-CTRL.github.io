@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.0.1] - 2026-12-24
+
+### Fixed
+
+- Replay scrolls to hero, wireframe handles clean up, and mobile hero splash/portrait rendering.
+
 ## [8.0.0] - 2026-12-24
 
 ### Changed

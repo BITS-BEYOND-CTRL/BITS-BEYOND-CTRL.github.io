@@ -17,7 +17,7 @@ function burst(){
  });
  setTimeout(()=>splash.classList.add("done"),2200);
 }
-burst();$("#replay").addEventListener("click",burst);
+burst();$("#replay").addEventListener("click",()=>{scrollTo({top:0,behavior:"smooth"});setTimeout(burst,450)});
 // Ambient patrol cursors in hero
 const patrol=$("#patrol");
 if(patrol&&!reduced)agents.slice(0,8).forEach((a,i)=>{
@@ -30,7 +30,7 @@ function handles(el){["0 0","100% 0","0 100%","100% 100%"].forEach(p=>{const h=d
 const io=new IntersectionObserver(es=>es.forEach((e,i)=>{
  if(!e.isIntersecting)return;io.unobserve(e.target);
  setTimeout(()=>{e.target.classList.add("building");handles(e.target);
-  setTimeout(()=>{e.target.classList.add("built");setTimeout(()=>e.target.classList.remove("building"),650)},720);
+  setTimeout(()=>{e.target.classList.add("built");setTimeout(()=>{e.target.classList.remove("building");e.target.querySelectorAll(".handle").forEach(h=>h.remove())},650)},720);
  },i*180);
 }),{threshold:.18,rootMargin:"0px 0px -6% 0px"});
 $$(".build-box").forEach(el=>reduced?el.classList.add("built"):io.observe(el));
