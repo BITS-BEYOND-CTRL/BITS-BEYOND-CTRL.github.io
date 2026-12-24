@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.1.1] - 2026-12-24
+
+### Fixed
+
+- Giant PORTFOLIO letter layout and cursor-label contrast in the motion system.
+
 ## [4.1.0] - 2026-12-24
 
 ### Added

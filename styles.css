@@ -162,3 +162,8 @@ footer{margin-top:110px}.footer-name{font-family:Impact,"Arial Narrow Bold",sans
  .giant .letter,.portrait-wrap,.portrait,.hero-left,.hero-right,.selection,.handle,.stats .card,.grid-floor,.red-glow{animation:none!important;opacity:1!important;transform:none!important;translate:none!important;scale:none!important;clip-path:none!important}
  .cursor-cloud .cloud-cursor{opacity:1;translate:none;transition:none}
 }
+
+/* v4.1.1 letter layout fix */
+.giant{display:flex;justify-content:center;align-items:flex-start;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#ff1e1e}
+.giant .letter{flex:0 0 auto;background:linear-gradient(180deg,#ffd9d2 0%,#ff6a55 24%,#ff1e1e 52%,#8f0606 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.roam-cursor b{color:#050505!important;font-weight:900;text-shadow:none}
