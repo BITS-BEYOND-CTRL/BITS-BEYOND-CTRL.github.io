@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.1.0] - 2026-12-24
+
+### Added
+
+- Full responsive support for phones, foldables, tablets, laptops,
+  desktops, ultrawide displays and landscape orientations.
+- Mobile section navigation and larger touch targets.
+- Safe-area spacing, small-screen safeguards and print styles.
+
 ## [2.0.0] - 2026-12-24
 
 ### Changed
