@@ -108,3 +108,9 @@ body.assembled .portrait{opacity:1;transform:translate(-50%,0);transition:opacit
 .orbit .agent i{transform:rotate(var(--counter,0deg))}
 @media(max-width:640px){#patrol{display:none}}
 @media(prefers-reduced-motion:reduce){.giant .gl{transform:none;opacity:1}.portrait{opacity:1;transform:translateX(-50%)}}
+
+/* v8.1.1 force visible motion mobile */
+@media(max-width:640px){#patrol{display:block}.agent b{font-size:.52rem}}
+.build-box:not(.built){opacity:1;transform:none}
+.build-box.building{animation:buildPulse .72s ease}
+@keyframes buildPulse{0%{opacity:.25;transform:translateY(20px) scale(.985)}100%{opacity:1;transform:none}}

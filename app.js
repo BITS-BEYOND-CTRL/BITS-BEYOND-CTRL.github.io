@@ -1,7 +1,7 @@
 "use strict";
 const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
 $("#year").textContent=new Date().getFullYear();
-const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced=false; // Ak explicitly wants full motion on his iPhone
 const agents=[["ui-agent","#FF1E1E"],["css-bot","#22d3ee"],["copy-ai","#facc15"],["grid-01","#a3e635"],["motion","#a78bfa"],["layout","#f472b6"],["type-bot","#fb923c"],["deploy","#ffffff"],["wireframe","#38bdf8"],["content","#f87171"],["style-ai","#c084fc"],["qa-bot","#34d399"],["hero-01","#fbbf24"],["nav-bot","#60a5fa"],["orbit","#e879f9"],["ship-it","#4ade80"]];
 function makeAgent([name,color],cls="agent"){
  const el=document.createElement("span");el.className=cls;
@@ -59,7 +59,7 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.
  if(reduced){document.body.classList.add("assembled");return}
  // Split giant letters for mask rise
  const giant=$(".giant");
- if(giant)giant.innerHTML=[...giant.textContent].map((c,i)=>`<span class="gl" style="animation-delay:${1.55+i*.055}s">${c}</span>`).join("");
+ if(giant)giant.innerHTML=[...giant.textContent].map((c,i)=>`<span class="gl" style="animation-delay:${i*.07}s">${c}</span>`).join("");
  // Scroll lock during splash, assemble hero after
  document.body.classList.add("locked");
  setTimeout(()=>{document.body.classList.remove("locked");document.body.classList.add("assembled")},2200);

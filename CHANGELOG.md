@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.1.1] - 2026-12-24
+
+### Fixed
+
+- Force full motion on iPhone (ignore reduced-motion gate per Ak), fix letter-rise timing, clear stale service-worker caches.
+
 ## [8.1.0] - 2026-12-24
 
 ### Added
