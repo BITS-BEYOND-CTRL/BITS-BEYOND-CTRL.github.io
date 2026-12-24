@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.1] - 2026-12-24
+
+### Fixed
+
+- Stabilised iOS Safari rendering and prevented horizontal overflow.
+- Contained hero orbits and floating cards within the viewport.
+- Removed layout-shifting typing, gradient and rotation effects.
+- Added reveal fallbacks so content cannot remain hidden or flicker.
+- Refreshed cached CSS and JavaScript assets.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

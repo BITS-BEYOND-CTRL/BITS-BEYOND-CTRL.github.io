@@ -59,3 +59,36 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:28px 0 44px;c
 @media(max-width:1000px){.skills-grid{grid-template-columns:repeat(2,1fr)}.nav nav{display:none}}
 @media(max-width:760px){.hero,.project-card{grid-template-columns:1fr}.hero{padding:54px 0 42px;gap:28px}.hero-visual{min-height:500px}.orbit-one{width:360px;height:360px}.orbit-two{width:280px;height:280px}.about-grid,.skills-grid,.next-grid{grid-template-columns:1fr}.hero-stats{grid-template-columns:1fr}.floating-card{padding:11px 13px}.card-code{left:0}.card-focus{right:0}.project-card{padding:22px}.nav{border-radius:24px}.button-row .button{flex:1 1 150px}footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+/* Stability fixes for iOS Safari rendering */
+html,body{max-width:100%;overflow-x:clip}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.ambient{contain:strict;transform:translateZ(0)}
+.ambient span{filter:none;opacity:.34;will-change:auto}
+.gradient-text{animation:none;background-size:100% auto}
+.typing-line{min-height:54px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+#typingText{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hero-visual{overflow:hidden;border-radius:36px;isolation:isolate;contain:layout paint}
+.orbit{max-width:92vw;max-height:92vw;will-change:auto}
+.profile-card,.floating-card,.preview-window{backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:auto}
+.profile-card{animation:profileFloatStable 7s ease-in-out infinite alternate}
+.preview-window{animation:previewFloatStable 7s ease-in-out infinite alternate}
+.reveal{opacity:1;transform:none}
+.js-reveal .reveal{opacity:0;transform:translateY(18px)}
+.js-reveal .reveal.revealed{opacity:1;transform:none;transition:opacity .55s ease,transform .55s ease}
+@keyframes profileFloatStable{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-10px,0)}}
+@keyframes previewFloatStable{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-8px,0)}}
+@media(max-width:760px){
+ .nav{position:relative;top:auto;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
+ .hero-visual{min-height:480px;width:100%}
+ .orbit-one{width:min(340px,88vw);height:min(340px,88vw)}
+ .orbit-two{width:min(260px,72vw);height:min(260px,72vw)}
+ .profile-card{width:min(320px,82vw);padding:30px 22px}
+ .floating-card{max-width:46%;font-size:.88rem}
+ .card-code{left:8px;top:8%}
+ .card-focus{right:8px;top:24%}
+ .card-ship{left:12px;bottom:7%}
+ .typing-line{font-size:.9rem}
+ .project-preview{min-height:300px;padding:16px}
+ .vault-card-mini{font-size:1.08rem;padding:18px 20px}
+}
