@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.1.0] - 2026-12-24
+
+### Added
+
+- Short-inspired motion system: staggered giant-letter entrance, portrait parallax/float, selection-box draw-in, stat count-up, card stagger, project-panel reveal/parallax, magnetic buttons, cursor selection pulses and converging contact cursor cloud.
+
 ## [4.0.2] - 2026-12-24
 
 ### Fixed
