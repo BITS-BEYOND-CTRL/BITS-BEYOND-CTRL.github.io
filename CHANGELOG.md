@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.1] - 2026-12-24
+
+### Fixed
+
+- Corrected responsive grid cascade causing horizontal overflow on phones.
+- Contained mobile navigation within the viewport.
+- Added anchor scroll margins below the sticky header.
+
 ## [2.1.0] - 2026-12-24
 
 ### Added
