@@ -113,3 +113,11 @@ footer{margin-top:110px}.footer-name{font-family:Impact,"Arial Narrow Bold",sans
  .footer-name{font-size:12.8vw;white-space:normal;line-height:.9}
  .project{padding-bottom:58px}.section-head{margin-bottom:48px}
 }
+
+/* v4.0.2 cursor + fit fixes */
+.giant{font-size:clamp(6rem,16.8vw,18rem)}
+.footer-name{font-size:clamp(3.2rem,10.2vw,11.5rem)}
+.roam-cursor i{width:15px;height:20px;border:0;clip-path:polygon(0 0,100% 72%,58% 76%,78% 100%,58% 100%,42% 80%,0 100%)}
+.roam-cursor b{font-size:.66rem;padding:4px 8px}
+.cloud-cursor{width:15px;height:20px;border:0;clip-path:polygon(0 0,100% 72%,58% 76%,78% 100%,58% 100%,42% 80%,0 100%)}
+@media(max-width:680px){.footer-name{font-size:12vw}}

@@ -34,7 +34,7 @@ $$("[data-swarm]").forEach((box,boxIndex)=>{
   for(let i=0;i<count;i++){
     const el=document.createElement("span");el.className="roam-cursor";
     const colour=colours[(i+boxIndex*3)%colours.length];
-    el.innerHTML=`<i style="border-color:transparent transparent ${colour}"></i><b style="background:${colour}">${names[(i+boxIndex*5)%names.length]}</b>`;
+    el.innerHTML=`<i style="background:${colour}"></i><b style="background:${colour}">${names[(i+boxIndex*5)%names.length]}</b>`;
     box.appendChild(el);
     let x=Math.random(),y=Math.random(),tx=Math.random(),ty=Math.random(),speed=.0016+Math.random()*.0028;
     (function move(){
@@ -56,7 +56,7 @@ if(cloud){
     const angle=Math.random()*Math.PI*2,radius=Math.pow(Math.random(),.62);
     const x=50+Math.cos(angle)*radius*42,y=46+Math.sin(angle)*radius*38;
     c.style.left=x+"%";c.style.top=y+"%";c.style.color=colour;
-    c.style.borderColor=`transparent transparent ${colour}`;
+    c.style.background=colour;
     c.style.animationDelay=(Math.random()*-3)+"s";
     c.style.transform=`rotate(${Math.random()*50-25}deg) scale(${.72+Math.random()*.75})`;
     cloud.appendChild(c);

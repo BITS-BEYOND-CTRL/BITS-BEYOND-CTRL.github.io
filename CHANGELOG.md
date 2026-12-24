@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.0.2] - 2026-12-24
+
+### Fixed
+
+- Cursor-arrow rendering, giant hero word fit and outlined footer fit.
+
 ## [4.0.1] - 2026-12-24
 
 ### Fixed
