@@ -79,3 +79,7 @@ header{background:rgba(7,7,7,.94)}
 .story-art{min-height:640px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:radial-gradient(circle at 30% 20%,rgba(255,30,30,.45),transparent 55%),#0c0c0c;display:grid;place-content:center;justify-items:center;transform:rotate(-2deg)}
 .story-art span{font-size:11rem;font-weight:900;color:#ff1e1e;line-height:.85}.story-art p{text-align:center;font-weight:900;letter-spacing:.24em;line-height:1.8}
 @media(max-width:640px){.hero-art{min-height:52svh}.story-art{min-height:420px}}
+
+.brand{display:flex;align-items:center;gap:11px}.logo-mark{width:40px;height:40px;filter:drop-shadow(0 0 12px rgba(255,30,30,.55))}
+.hero-logo{width:min(330px,62vw);height:auto;filter:drop-shadow(0 0 42px rgba(255,30,30,.5));animation:logoFloat 4s ease-in-out infinite alternate}
+@keyframes logoFloat{to{transform:translateY(-14px) rotate(-2deg)}}
