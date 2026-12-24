@@ -55,3 +55,12 @@ footer{padding:20px clamp(18px,4vw,56px) 28px;overflow:hidden}
 .reveal{opacity:0;transform:translateY(36px)}
 @media(max-width:900px){nav{display:none}.hero{grid-template-columns:1fr;padding-top:105px}.hero-photo img{height:62svh}.hero-stats{grid-template-columns:1fr 1fr}.story-grid{grid-template-columns:1fr}.top5{grid-template-columns:1fr 1fr}.socials{grid-template-columns:1fr}.proj{grid-template-columns:44px 1fr 34px}.proj strong{display:none}}
 @media(max-width:560px){.top5{grid-template-columns:1fr}.badge{left:10px}.foot-name{white-space:normal}.foot-row{flex-direction:column}h1{font-size:4.6rem}}
+
+/* v10.0.1 polish */
+header{background:rgba(7,7,7,.94)}
+@media(max-width:640px){
+ .hero,.section{padding-left:22px;padding-right:22px}
+ .tagline{font-size:1.55rem}
+ .skill{min-height:190px}.skill h3{margin-top:34px}
+ .about-photo img{height:520px}
+}
