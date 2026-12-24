@@ -92,3 +92,24 @@ footer{margin-top:110px}.footer-name{font-family:Impact,"Arial Narrow Bold",sans
  .footer-row{flex-direction:column}.footer-name{font-size:18vw}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.marquee-track,.cloud-cursor{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+
+/* v4.0.1 rendering fixes */
+.red-glow{opacity:.55;width:34vw;height:34vw}
+.portrait{mask-image:linear-gradient(to bottom,black 76%,transparent 99%);-webkit-mask-image:linear-gradient(to bottom,black 76%,transparent 99%);border-radius:28px}
+.nav-wrap{background:linear-gradient(to bottom,rgba(5,5,5,.88),transparent)}
+.logo,.hire{background:rgba(5,5,5,.72);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 13px}
+.contact,.about{background:#050505}
+.about-card{min-height:0}.about-card h3{margin-top:34px}
+.footer-name{font-size:clamp(3.6rem,11.4vw,13rem);transform:skewX(-6deg)}
+@media(max-width:1050px){
+ .giant{font-size:17.5vw;top:12%}
+ .portrait-wrap{width:min(46vw,380px);height:58svh;transform:translateX(-6%);opacity:.96}
+ .hero-left{margin-top:22svh}
+}
+@media(max-width:680px){
+ .giant{font-size:18.5vw;top:11%}
+ .portrait-wrap{width:58vw;height:50svh;top:17svh;transform:translateX(2%)}
+ .hero-left{margin-top:36svh}
+ .footer-name{font-size:12.8vw;white-space:normal;line-height:.9}
+ .project{padding-bottom:58px}.section-head{margin-bottom:48px}
+}

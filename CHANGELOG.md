@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.0.1] - 2026-12-24
+
+### Fixed
+
+- Portrait rendering, hero clipping, footer fit, header overlap and contact contrast on narrow screens.
+
 ## [4.0.0] - 2026-12-24
 
 ### Changed
