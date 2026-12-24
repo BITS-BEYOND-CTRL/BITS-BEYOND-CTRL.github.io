@@ -129,3 +129,9 @@ body.assembled .portrait{opacity:1;transform:translate(-50%,0);transition:opacit
 .hero-left,.hero-right{z-index:5}
 .principle,.tool,.project{transform-style:preserve-3d;will-change:transform}
 .section h2{transform-origin:left center}
+
+/* v9.0.1 overlay + mobile 3D fix */
+#splash.done{display:none}
+.cursor-glow{width:260px;height:260px;opacity:.55}
+#webgl{opacity:.62}
+@media(max-width:640px){#webgl{opacity:.42}.cursor-glow{display:none}.giant{z-index:3}}

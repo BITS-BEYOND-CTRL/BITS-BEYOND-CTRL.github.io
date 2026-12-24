@@ -107,7 +107,7 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.
  // Three.js scene
  const canvas=$("#webgl");if(!canvas||!window.THREE)return;
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<640?1:1.75));
  const scene=new THREE.Scene();
  const camera=new THREE.PerspectiveCamera(55,1,.1,100);camera.position.z=9;
  const knot=new THREE.Mesh(new THREE.TorusKnotGeometry(2.35,.62,220,28),
@@ -130,7 +130,7 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   knot.position.x=innerWidth<640?0:2.6;core.position.x=knot.position.x}
  resize();addEventListener("resize",resize);
- (function animate(t){requestAnimationFrame(animate);
+ (function animate(t){requestAnimationFrame(animate);if(scrollY>innerHeight*1.15)return;
   mx+=(tx2-mx)*.045;my+=(ty2-my)*.045;
   knot.rotation.x=t*.00022+my*.6;knot.rotation.y=t*.0003+mx*.8;
   core.rotation.x=-t*.0004;core.rotation.y=t*.00055;
