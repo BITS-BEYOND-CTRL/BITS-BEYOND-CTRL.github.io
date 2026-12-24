@@ -1,113 +1,65 @@
 "use strict";
-const savedTheme=localStorage.getItem("ak-portfolio-theme");
-if(savedTheme==="dark"||(!savedTheme&&matchMedia("(prefers-color-scheme: dark)").matches)){
-  document.documentElement.dataset.theme="dark";
-}
-document.querySelector("#themeToggle").addEventListener("click",()=>{
-  const dark=document.documentElement.dataset.theme!=="dark";
-  document.documentElement.dataset.theme=dark?"dark":"light";
-  localStorage.setItem("ak-portfolio-theme",dark?"dark":"light");
-});
-document.querySelector("#copyGithub").addEventListener("click",async()=>{
-  const url="https://github.com/BITS-BEYOND-CTRL";
-  const status=document.querySelector("#copyStatus");
-  try{
-    await navigator.clipboard.writeText(url);
-    status.textContent="GitHub link copied.";
-  }catch{
-    status.textContent=url;
-  }
-});
-document.querySelector("#year").textContent=new Date().getFullYear();
-if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
-  navigator.serviceWorker.register("service-worker.js").catch(()=>{});
-}
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+$("#year").textContent=new Date().getFullYear();
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Scroll-driven hero centrepiece: abstract portrait form -> radiant strand sphere.
-(() => {
-  const hero = document.querySelector('.scroll-hero');
-  const stage = document.querySelector('.hero-stage');
-  const canvas = document.querySelector('#heroCanvas');
-  if (!hero || !stage || !canvas) return;
-  const ctx = canvas.getContext('2d');
-  const copies = [...document.querySelectorAll('.stage-copy')];
-  const dots = [...document.querySelectorAll('.stage-dots span')];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w = 0, h = 0, dpr = 1, progress = 0, target = 0, raf = 0;
-  const points = [];
-  const N = 520;
-  for (let i = 0; i < N; i++) {
-    const t = i / N;
-    const a = t * Math.PI * 2;
-    // Portrait-ish oval + shoulder mass, deliberately abstract/original.
-    const head = i < 390;
-    const px = head ? Math.cos(a) * .34 : Math.cos(a) * .58;
-    const py = head ? Math.sin(a) * .48 - .08 : .48 + Math.abs(Math.sin(a)) * .22;
-    const strand = (i % 130) / 130;
-    const sa = (Math.floor(i / 4) / 130) * Math.PI * 2;
-    const sr = .12 + strand * .48;
-    points.push({px, py, sx: Math.cos(sa) * sr + Math.sin(strand * 9 + sa) * .035, sy: Math.sin(sa) * sr + Math.cos(strand * 7 + sa) * .035, strand, phase: Math.random() * 6.28});
+// Reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target)}}),{threshold:.14});
+$$(".reveal").forEach(el=>io.observe(el));
+
+// Scroll progress + active nav
+const sections=["top","work","about","contact"];
+function onScroll(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  $("#progressBar").style.height=(max>0?scrollY/max*100:0)+"%";
+  let current="top";
+  for(const id of sections){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)current=id}
+  $$(".pill-nav a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+current));
+}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+// Copy phone
+$("#copyPhone").addEventListener("click",async()=>{
+  const btn=$("#copyPhone"),status=$("#copyStatus");
+  try{await navigator.clipboard.writeText("+919799211121");btn.textContent="Copied ✓";status.textContent="Number copied — call or WhatsApp anytime."}
+  catch{btn.textContent="+91 97992 11121";status.textContent="Tap the number to call."}
+  setTimeout(()=>btn.textContent="Copy number",2200);
+});
+
+// Roaming named cursors — the live-canvas signature
+const names=["Nilesh","Design","Code","Build","Ship","Ak","Create","Freelance","JEE","Mobile","Web","Bold","Focus","Launch"];
+const colours=["#38bdf8","#a3e635","#f472b6","#facc15","#fb923c","#a78bfa","#22d3ee","#f87171"];
+$$("[data-swarm]").forEach((box,boxIndex)=>{
+  const count=reduced?0:Math.min(+box.dataset.swarm,innerWidth<680?7:14);
+  for(let i=0;i<count;i++){
+    const el=document.createElement("span");el.className="roam-cursor";
+    const colour=colours[(i+boxIndex*3)%colours.length];
+    el.innerHTML=`<i style="border-color:transparent transparent ${colour}"></i><b style="background:${colour}">${names[(i+boxIndex*5)%names.length]}</b>`;
+    box.appendChild(el);
+    let x=Math.random(),y=Math.random(),tx=Math.random(),ty=Math.random(),speed=.0016+Math.random()*.0028;
+    (function move(){
+      x+=(tx-x)*speed*8;y+=(ty-y)*speed*8;
+      if(Math.abs(tx-x)<.02&&Math.random()<.012){tx=Math.random();ty=Math.random()}
+      el.style.transform=`translate(${x*box.clientWidth}px,${y*box.clientHeight}px)`;
+      requestAnimationFrame(move);
+    })();
   }
-  const mix = (a,b,t)=>a+(b-a)*t;
-  const clamp01 = v=>Math.max(0,Math.min(1,v));
-  function resize(){
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    w = stage.clientWidth; h = stage.clientHeight;
-    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0); draw();
+});
+
+// Contact cursor cloud
+const cloud=$("#cursorCloud");
+if(cloud){
+  const total=innerWidth<680?46:86;
+  for(let i=0;i<total;i++){
+    const c=document.createElement("i");c.className="cloud-cursor";
+    const colour=colours[i%colours.length];
+    const angle=Math.random()*Math.PI*2,radius=Math.pow(Math.random(),.62);
+    const x=50+Math.cos(angle)*radius*42,y=46+Math.sin(angle)*radius*38;
+    c.style.left=x+"%";c.style.top=y+"%";c.style.color=colour;
+    c.style.borderColor=`transparent transparent ${colour}`;
+    c.style.animationDelay=(Math.random()*-3)+"s";
+    c.style.transform=`rotate(${Math.random()*50-25}deg) scale(${.72+Math.random()*.75})`;
+    cloud.appendChild(c);
   }
-  function draw(){
-    ctx.clearRect(0,0,w,h);
-    const mobile = w < 900;
-    const cx = mobile ? w*.5 : w*.60;
-    const cy = mobile ? h*.62 : h*.52;
-    const scale = Math.min(w,h) * (mobile ? .56 : .66);
-    const morph = clamp01((progress-.18)/.64);
-    const ease = morph*morph*(3-2*morph);
-    const glow = ctx.createRadialGradient(cx,cy,0,cx,cy,scale*.72);
-    glow.addColorStop(0,`rgba(249,115,22,${.08+ease*.34})`);
-    glow.addColorStop(.35,`rgba(255,190,120,${.05+ease*.16})`);
-    glow.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(cx,cy,scale*.72,0,6.29); ctx.fill();
-    // HUD rings / cross markers
-    ctx.strokeStyle='rgba(32,33,36,.14)'; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.arc(cx,cy,scale*.56,0,6.29); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx-scale*.68,cy); ctx.lineTo(cx-scale*.6,cy); ctx.moveTo(cx+scale*.6,cy); ctx.lineTo(cx+scale*.68,cy); ctx.stroke();
-    for (const p of points) {
-      const breathe = reduced ? 0 : Math.sin(performance.now()/1400 + p.phase)*.006;
-      const x = cx + mix(p.px,p.sx,ease)*scale;
-      const y = cy + (mix(p.py,p.sy,ease)+breathe)*scale;
-      const r = mix(2.4,1.7,p.strand) + ease*(1-p.strand)*2.2;
-      const warm = `rgba(${190+Math.round(p.strand*45)},${105+Math.round(p.strand*55)},${78},${.34+p.strand*.3})`;
-      const cool = p.strand < .22 ? `rgba(249,${115+Math.round(p.strand*260)},22,.95)` : `rgba(248,250,252,${.48+p.strand*.42})`;
-      ctx.fillStyle = ease > .55 ? cool : warm;
-      ctx.beginPath(); ctx.arc(x,y,r,0,6.29); ctx.fill();
-    }
-    // Portrait face light / sphere core
-    const core = ctx.createRadialGradient(cx,cy-scale*.08,0,cx,cy-scale*.08,scale*.3);
-    core.addColorStop(0,`rgba(255,${Math.round(mix(226,176,ease))},${Math.round(mix(190,64,ease))},${.5+ease*.45})`);
-    core.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=core; ctx.beginPath(); ctx.arc(cx,cy-scale*.08,scale*.3,0,6.29); ctx.fill();
-  }
-  function update(){
-    const rect = hero.getBoundingClientRect();
-    const total = Math.max(1, hero.offsetHeight - innerHeight);
-    target = clamp01(-rect.top / total);
-    const stageIndex = target < .34 ? 0 : target < .72 ? 1 : 2;
-    copies.forEach((el,i)=>el.classList.toggle('active',i===stageIndex));
-    dots.forEach((el,i)=>el.classList.toggle('active',i===stageIndex));
-    const warm = [244,217,207], cool=[222,232,238];
-    const bg = warm.map((v,i)=>Math.round(mix(v,cool[i],target)));
-    stage.style.background = `radial-gradient(circle at 58% 48%, rgba(255,255,255,.72), transparent 34%), linear-gradient(135deg, rgb(${bg.join(',')}), rgb(${bg.map(v=>Math.max(0,v-18)).join(',')}))`;
-    if (!raf) raf = requestAnimationFrame(tick);
-  }
-  function tick(){
-    raf = 0;
-    progress += (target-progress) * (reduced ? 1 : .09);
-    draw();
-    if (Math.abs(target-progress) > .001) raf = requestAnimationFrame(tick);
-  }
-  addEventListener('resize',resize,{passive:true});
-  addEventListener('scroll',update,{passive:true});
-  resize(); update();
-})();
+}
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});

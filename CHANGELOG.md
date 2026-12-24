@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.0] - 2026-12-24
+
+### Changed
+
+- Complete black/red redesign matching the reference Ak selected: giant PORTFOLIO backdrop, central portrait, selection boxes, roaming named cursors, currently/stats cards, skills marquee, shipped-projects list and cursor-cloud contact section.
+- Personalised for Nilesh Pugalia of Bikaner, Rajasthan: Class 12 student, aspiring developer and freelancer, with phone, Instagram and GitHub contact links.
+
 ## [3.0.1] - 2026-12-24
 
 ### Fixed
