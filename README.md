@@ -6,9 +6,21 @@ Brand-new 3D interactive portfolio. Student, freelancer, builder from Bikaner, R
 
 Live: https://bits-beyond-ctrl.github.io/
 
+## Featured: SiteForge AI
+
+**[SiteForge AI](https://bits-beyond-ctrl.github.io/siteforge/)** — generate a custom website for any local business, send a pitch link on WhatsApp, let the client make 3 free AI edits, and sell the unlock. Includes a lead hunter, studio with live preview, outreach hub, client preview, checkout demo and dashboard. Bring-your-own AI key; the built-in niche engine works free without one. Source in this repo under [`siteforge/`](siteforge/), with its own [README](siteforge/README.md).
+
+Also live from this repo:
+
+- **[Endurance Gym — demo website](https://bits-beyond-ctrl.github.io/endurance-gym/)** — demo concept site for a Bikaner gym (programs, hours, reviews, BMI calculator, WhatsApp free-trial form).
+- **[AI Website Seller](https://bits-beyond-ctrl.github.io/ai-website-seller/)** — the first version of the website-selling tool; SiteForge AI is its successor.
+
+## Project count
+
+14 projects shipped, counted the same way as before: this portfolio plus the 10 other projects from 24 Dec 2026 (JEE Revision Tracker, JEE Formula & PYQ Vault, JEE Study Mobile App, JEE Study API, AI Finance Intelligence, AI Gym Coach, Freelance Client CRM, ML Price Predictor, AI Resume Builder, Faceless YouTube Engine), plus the 3 newer live builds above (SiteForge AI, Endurance Gym demo, AI Website Seller). Generated demo sites made *with* SiteForge are not counted as separate projects.
 
 ## APEX standard
-Part of Nilesh Bugalia's 9-project portfolio. Built in public, versioned, documented, and continuously upgraded.
+Part of Nilesh Bugalia's 14-project portfolio. Built in public, versioned, documented, and continuously upgraded.
 
 ## AI API key policy (BYOK)
 
