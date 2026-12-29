@@ -138,11 +138,16 @@ int parseArgs(int argc, char** argv, Options& o) {
         long long iv = 0;
         double dv = 0.0;
 
-        if (arg == "--help" || arg == "-h") { printHelp(); return 1; }
-        if (arg == "--version") { std::cout << kVersion << "\n"; return 1; }
-        if (arg == "--self-test") { o.selfTest = true; continue; }
-        if (arg == "--ascii") { o.ascii = true; continue; }
-        if (arg == "--color") { o.color = true; continue; }
+        if (arg == "--help" || arg == "-h" || arg == "--version" ||
+            arg == "--self-test" || arg == "--ascii" || arg == "--color") {
+            if (hasInline) return fail(arg + " does not take a value");
+            if (arg == "--help" || arg == "-h") { printHelp(); return 1; }
+            if (arg == "--version") { std::cout << kVersion << "\n"; return 1; }
+            if (arg == "--self-test") o.selfTest = true;
+            if (arg == "--ascii") o.ascii = true;
+            if (arg == "--color") o.color = true;
+            continue;
+        }
 
         if (arg == "--preset") {
             if (!needValue(v)) return fail("--preset needs a value");
@@ -393,6 +398,35 @@ int runSelfTest() {
               "galaxy: mean orbital radius stays sane (no collapse/escape)");
     }
 
+    // Positive (upward) gravity: PE sign must flip with gravity.
+    {
+        Config cfg;
+        cfg.gravity = 22.0; cfg.drag = 0.0; cfg.restitution = 1.0;
+        cfg.trailLength = 0;
+        Simulation sim(cfg, 1);
+        Particle p; p.pos = {50, 5}; p.vel = {3, 0}; p.life = 100; p.maxLife = 100;
+        sim.addParticle(p);
+        const double e0 = sim.totalEnergy();
+        for (int i = 0; i < 1000; ++i) sim.step(0.001);  // rises, gains KE
+        const double e1 = sim.totalEnergy();
+        check(near(e1, e0, std::abs(e0) * 0.01),
+              "energy: upward gravity conserves KE+PE within 1%");
+    }
+
+    // CLI: value-less flags reject --flag=value, plain form still works.
+    {
+        Options o;
+        char prog[] = "particle-sim";
+        char bad[] = "--color=false";
+        char* badArgv[] = {prog, bad};
+        check(parseArgs(2, badArgv, o) == 2,
+              "cli: --color=false is rejected (flag takes no value)");
+        char good[] = "--color";
+        char* goodArgv[] = {prog, good};
+        check(parseArgs(2, goodArgv, o) == 0 && o.color,
+              "cli: plain --color still enables colour");
+    }
+
     // Rendering: non-blank, right size, ASCII has ink.
     {
         Simulation sim = Simulation::makePreset(Preset::Fountain, 42, 2200);
@@ -443,9 +477,40 @@ int main(int argc, char** argv) {
 
     for (int i = 0; i < o.steps; ++i) sim.step(o.dt);
 
-    const bool wantAscii = o.ascii || o.animate > 0 ||
-                           (o.out.empty() && o.svg.empty() && o.outDir.empty());
+    const bool wantAscii = o.ascii ||
+                           (o.out.empty() && o.svg.empty() && o.outDir.empty() &&
+                            o.animate == 0);
     std::string error;
+
+    // Every requested output runs: single PPM/SVG first (at the warm-up
+    // state), then the frame sequence, then ASCII animation — combining
+    // --animate/--out-dir with --out/--svg no longer skips anything.
+    if (!o.out.empty()) {
+        if (!ensureParentDir(o.out, error)) {
+            std::cerr << "error: " << error << "\n";
+            return 1;
+        }
+        nebula::Framebuffer fb = nebula::renderFrame(sim, o.width, o.height);
+        if (!nebula::writePpm(o.out, fb, error)) {
+            std::cerr << "error: " << error << "\n";
+            return 1;
+        }
+        char buf[128];
+        std::snprintf(buf, sizeof(buf), "wrote %s (%dx%d, %.2f%% lit)\n", o.out.c_str(),
+                      o.width, o.height, fb.litFraction() * 100.0);
+        std::cout << buf;
+    }
+    if (!o.svg.empty()) {
+        if (!ensureParentDir(o.svg, error)) {
+            std::cerr << "error: " << error << "\n";
+            return 1;
+        }
+        if (!nebula::writeSvg(o.svg, sim, o.width, o.height, error)) {
+            std::cerr << "error: " << error << "\n";
+            return 1;
+        }
+        std::cout << "wrote " << o.svg << " (" << o.width << 'x' << o.height << ")\n";
+    }
 
     if (o.animate > 0) {
         for (int f = 0; f < o.animate; ++f) {
@@ -455,8 +520,6 @@ int main(int argc, char** argv) {
             for (int s = 0; s < o.stepsPerFrame; ++s) sim.step(o.dt);
             std::this_thread::sleep_for(std::chrono::milliseconds(33));
         }
-        printStats(o, sim, true);
-        return 0;
     }
 
     if (!o.outDir.empty()) {
@@ -480,45 +543,12 @@ int main(int argc, char** argv) {
                 for (int s = 0; s < o.stepsPerFrame; ++s) sim.step(o.dt);
         }
         std::cout << "wrote " << o.frames << " frames to " << o.outDir << "/\n";
-        printStats(o, sim, false);
-        return 0;
-    }
-
-    bool wroteFile = false;
-    if (!o.out.empty()) {
-        if (!ensureParentDir(o.out, error)) {
-            std::cerr << "error: " << error << "\n";
-            return 1;
-        }
-        nebula::Framebuffer fb = nebula::renderFrame(sim, o.width, o.height);
-        if (!nebula::writePpm(o.out, fb, error)) {
-            std::cerr << "error: " << error << "\n";
-            return 1;
-        }
-        char buf[128];
-        std::snprintf(buf, sizeof(buf), "wrote %s (%dx%d, %.2f%% lit)\n", o.out.c_str(),
-                      o.width, o.height, fb.litFraction() * 100.0);
-        std::cout << buf;
-        wroteFile = true;
-    }
-    if (!o.svg.empty()) {
-        if (!ensureParentDir(o.svg, error)) {
-            std::cerr << "error: " << error << "\n";
-            return 1;
-        }
-        if (!nebula::writeSvg(o.svg, sim, o.width, o.height, error)) {
-            std::cerr << "error: " << error << "\n";
-            return 1;
-        }
-        std::cout << "wrote " << o.svg << " (" << o.width << 'x' << o.height << ")\n";
-        wroteFile = true;
     }
 
     if (wantAscii) {
         std::cout << nebula::renderAscii(sim, o.asciiWidth, o.asciiHeight, o.color);
-        printStats(o, sim, true);  // stderr keeps piped ASCII clean
-    } else if (wroteFile) {
-        printStats(o, sim, false);
     }
+    // Stats go to stderr when ASCII/animation owns stdout, else stdout.
+    printStats(o, sim, wantAscii || o.animate > 0);
     return 0;
 }

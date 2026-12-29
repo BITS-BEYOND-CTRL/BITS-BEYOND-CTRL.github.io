@@ -1,5 +1,7 @@
 # C++ Particle Simulator — Nebula
 
+[![C++ Particle Simulator](https://github.com/BITS-BEYOND-CTRL/BITS-BEYOND-CTRL.github.io/actions/workflows/cpp-particle-simulator.yml/badge.svg?branch=main)](https://github.com/BITS-BEYOND-CTRL/BITS-BEYOND-CTRL.github.io/actions/workflows/cpp-particle-simulator.yml)
+
 A deterministic particle physics simulator in **pure C++17 with zero
 dependencies** — gravity, emitters, bounds collisions, trails and a central
 attractor, rendered headlessly to PPM/SVG images or live in your terminal as
@@ -66,7 +68,9 @@ cmake -S . -B build && cmake --build build && ctest --test-dir build
 --help, --version
 ```
 
-Flags accept `--flag value` or `--flag=value`. Invalid values exit with
+Value flags accept `--flag value` or `--flag=value`; value-less flags
+(`--ascii`, `--color`, `--self-test`) reject `--flag=value`. Outputs
+combine: `--out`, `--svg`, `--out-dir` and `--animate` all run if given. Invalid values exit with
 code 2 and a message saying what was expected. Every run prints a stats
 line (`preset=… alive=… spawned=… checksum=…`); in ASCII mode it goes to
 stderr so piped frames stay clean.
@@ -107,7 +111,7 @@ ffmpeg -framerate 30 -i out/frames/frame_%04d.ppm out/fireworks.gif
 ./particle-sim --self-test
 ```
 
-40 assertions, no test framework needed: RNG determinism/range, free-fall
+43 assertions, no test framework needed: RNG determinism/range, free-fall
 energy conservation (KE+PE within 1%), elastic-bounce energy, floor
 collision restitution/friction exactness, emitter rate × time = count,
 particle cap, dead-particle removal, and for **every preset** over 10
@@ -115,10 +119,9 @@ simulated seconds — bounds, finiteness, population, budget, same-seed
 checksum equality and different-seed inequality — plus galaxy orbital
 radius sanity and render checks (non-blank, colour gradation, ASCII shape).
 
-A ready-to-use CI workflow (`.github/workflows/cpp-particle-simulator.yml`
-in this folder) runs `bash build.sh` + `--self-test` + a sample render on
-every push once copied to the repository root (paths are already scoped to
-`cpp-particle-simulator/**`).
+CI runs on every push touching this project: the workflow at the
+repository root (`.github/workflows/cpp-particle-simulator.yml`) runs
+`bash build.sh` + `--self-test` + a sample render.
 
 ## Honest note
 

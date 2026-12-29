@@ -291,10 +291,12 @@ void Simulation::step(double dt) {
 }
 
 double Simulation::totalEnergy() const {
-    const double g = std::abs(config_.gravity);
+    // PE = -gravity * y: with the usual gravity < 0 this is +|g|*y, and it
+    // keeps the correct sign when gravity points up (gravity > 0).
     double total = 0.0;
     for (const auto& p : particles_) {
-        total += 0.5 * (p.vel.x * p.vel.x + p.vel.y * p.vel.y) + g * p.pos.y;
+        total += 0.5 * (p.vel.x * p.vel.x + p.vel.y * p.vel.y) -
+                 config_.gravity * p.pos.y;
     }
     return total;
 }

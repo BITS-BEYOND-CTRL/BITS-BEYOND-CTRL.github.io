@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Fix signed-overflow UB in the star-field hash (cast before multiplying).
+- Fix `totalEnergy()` potential-energy sign for upward (positive) gravity.
+- CLI: value-less flags reject `--flag=value`; `--animate`/`--out-dir` no
+  longer skip `--out`/`--svg` — every requested output runs.
+- SVG colours: `rgbCss()` with rounded channels (was `hexColor` + dead alpha).
+- CI badge in README; removed duplicate nested workflow copy.
+- Self-test: 43 assertions.
+
 ## 1.0.0 — 2026-12-29
 
 - Initial release: pure C++17 particle simulator, zero dependencies.

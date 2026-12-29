@@ -20,13 +20,13 @@ std::uint8_t tonemap(double v) {
     return static_cast<std::uint8_t>(std::clamp(gamma, 0.0, 1.0) * 255.0 + 0.5);
 }
 
-std::string hexColor(Rgb c, double alpha) {
+std::string rgbCss(Rgb c) {
+    auto channel = [](double v) {
+        return static_cast<int>(std::clamp(v, 0.0, 1.0) * 255.0 + 0.5);
+    };
     char buf[96];
     std::snprintf(buf, sizeof(buf), "rgb(%d,%d,%d)",
-                  static_cast<int>(std::clamp(c.r, 0.0, 1.0) * 255),
-                  static_cast<int>(std::clamp(c.g, 0.0, 1.0) * 255),
-                  static_cast<int>(std::clamp(c.b, 0.0, 1.0) * 255));
-    (void)alpha;
+                  channel(c.r), channel(c.g), channel(c.b));
     return buf;
 }
 
@@ -64,7 +64,8 @@ void Framebuffer::clearNebulaBackground() {
             c.r += glow * 0.7;
             c.b += glow;
             // Hash-based stars: stable between frames, no RNG state.
-            std::uint64_t h = static_cast<std::uint64_t>(x * 374761393 + y * 668265263);
+            std::uint64_t h = static_cast<std::uint64_t>(x) * 374761393ULL +
+                              static_cast<std::uint64_t>(y) * 668265263ULL;
             h = (h ^ (h >> 13)) * 1274126177ULL;
             if ((h >> 24) % 1400 == 0) {
                 const double tw = 0.10 + 0.12 * static_cast<double>((h >> 8) & 0xff) / 255.0;
@@ -194,7 +195,7 @@ bool writeSvg(const std::string& path, const Simulation& sim, int width, int hei
         const double fade = std::min(1.0, lifeFrac * 3.0);
         if (p.trail.size() > 1) {
             out << "<polyline fill=\"none\" stroke=\""
-                << hexColor(nebulaColor(p.hue, 1.0), fade)
+                << rgbCss(nebulaColor(p.hue, 1.0))
                 << "\" stroke-opacity=\"" << 0.35 * fade << "\" stroke-width=\""
                 << std::max(0.6, p.size) << "\" points=\"";
             for (const auto& t : p.trail) {
@@ -207,7 +208,7 @@ bool writeSvg(const std::string& path, const Simulation& sim, int width, int hei
                       "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.2f\" fill=\"%s\" "
                       "fill-opacity=\"%.2f\"/>\n",
                       sx(p.pos.x), sy(p.pos.y), std::max(0.8, p.size * 1.7),
-                      hexColor(nebulaColor(p.hue, 1.0), fade).c_str(), 0.9 * fade);
+                      rgbCss(nebulaColor(p.hue, 1.0)).c_str(), 0.9 * fade);
         out << buf;
     }
     out << "</svg>\n";
