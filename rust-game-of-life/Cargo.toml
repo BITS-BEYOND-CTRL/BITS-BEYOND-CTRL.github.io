@@ -1,0 +1,15 @@
+[package]
+name = "rust-game-of-life"
+version = "1.0.0"
+edition = "2021"
+description = "Conway's Game of Life in pure Rust — terminal animation, classic patterns, RLE loading, zero dependencies"
+license = "MIT"
+
+[[bin]]
+name = "game-of-life"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
