@@ -4,14 +4,16 @@
 #include <random>
 
 // Deterministic RNG so renders and self-tests are reproducible.
-// --seed reseeds it; the default seed is fixed.
+// --seed reseeds it; the default seed is fixed. The engine is thread_local:
+// each render worker owns its stream, and the renderer reseeds per row
+// (seed ^ row), so the image is identical for any thread count/schedule.
 inline std::mt19937& rng() {
-    static std::mt19937 engine(42u);
+    thread_local std::mt19937 engine(42u);
     return engine;
 }
 inline void set_seed(unsigned int seed) { rng().seed(seed); }
 inline double random_double() {
-    static std::uniform_real_distribution<double> dist(0.0, 1.0);
+    thread_local std::uniform_real_distribution<double> dist(0.0, 1.0);
     return dist(rng());
 }
 inline double random_double(double min, double max) {
@@ -90,7 +92,10 @@ inline Vec3 unit_vector(const Vec3& v) { return v / v.length(); }
 inline Vec3 random_in_unit_sphere() {
     while (true) {
         Vec3 p = Vec3::random(-1.0, 1.0);
-        if (p.length_squared() < 1.0) return p;
+        // Lower bound guards the (astronomically rare) near-zero sample:
+        // unit_vector(p) would divide by ~0 and produce NaNs.
+        double lensq = p.length_squared();
+        if (lensq > 1e-160 && lensq < 1.0) return p;
     }
 }
 inline Vec3 random_unit_vector() { return unit_vector(random_in_unit_sphere()); }

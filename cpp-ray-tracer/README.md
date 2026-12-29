@@ -1,5 +1,7 @@
 # Crimson Ray Tracer
 
+[![C++ Ray Tracer](https://github.com/BITS-BEYOND-CTRL/BITS-BEYOND-CTRL.github.io/actions/workflows/cpp-ray-tracer.yml/badge.svg?branch=main)](https://github.com/BITS-BEYOND-CTRL/BITS-BEYOND-CTRL.github.io/actions/workflows/cpp-ray-tracer.yml)
+
 A small path tracer written in pure **C++17 with zero dependencies** — no
 graphics libraries, no image libraries, just the standard library and a
 compiler. It renders diffuse, metal and glass spheres on an infinite plane,
@@ -25,13 +27,18 @@ metal sphere on a dark red plane.*
 - **Gamma correction** — gamma-2 (`sqrt`) applied before quantising to 0–255
 - **Recursive ray bouncing** with a configurable depth limit and a 0.001
   epsilon to avoid shadow acne
+- **Multi-threaded** — rows render in parallel across `std::thread`
+  workers (`--threads N`, `0` = auto = hardware concurrency). Each row has
+  its own deterministic RNG stream (`seed ^ row`, thread-local engine), so
+  the image is **identical for any thread count**
 - **Deterministic output** — fixed default RNG seed, so the same command
   always produces the same image (`--seed` to change it)
-- **PPM (P3) output** — viewable in most image viewers, or convert with
-  ImageMagick/ffmpeg: `convert render.ppm render.png`
-- **Built-in self-test** — 56 assertions covering vector maths,
+- **PPM output, text or binary** — P3 by default; `--binary` writes P6
+  (~3x smaller, much faster to write at 1080p+). Viewable in most image
+  viewers, or convert with ImageMagick/ffmpeg: `convert render.ppm render.png`
+- **Built-in self-test** — 69 assertions covering vector maths,
   reflection/refraction, sphere/plane intersection, materials, camera,
-  gamma conversion and CLI parsing
+  gamma conversion, thread resolution, P3/P6 encoding and CLI parsing
 
 ## Build
 
@@ -60,16 +67,18 @@ ctest --test-dir build   # runs the self-test
 Or compile by hand:
 
 ```bash
-g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/main.cpp -o raytracer
+g++ -std=c++17 -O2 -Wall -Wextra -pthread -Iinclude src/main.cpp -o raytracer
 ```
 
 ## Run
 
 ```bash
-./raytracer --self-test                                  # 56/56 checks
+./raytracer --self-test                                  # 69/69 checks
 ./raytracer                                              # 640x360, 32 spp -> render.ppm
 ./raytracer --width 800 --samples 64 --output crimson.ppm
 ./raytracer --width 320 --samples 16 --depth 8 --seed 7 --output small.ppm
+./raytracer --width 1920 --samples 64 --binary --output big.ppm   # P6, all cores
+./raytracer --threads 1 --output single.ppm                       # force 1 thread
 ./raytracer --help
 ```
 
@@ -79,6 +88,8 @@ g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/main.cpp -o raytracer
 | `--samples N` | Samples per pixel (antialiasing quality) | `32` |
 | `--depth N` | Maximum ray bounces | `16` |
 | `--seed N` | RNG seed for reproducible renders | `42` |
+| `--threads N` | Render threads (`0` = auto) | `0` |
+| `--binary` | Binary PPM (P6) instead of text P3 | off |
 | `--output FILE`, `-o` | PPM output path | `render.ppm` |
 | `--self-test` | Run built-in assertions and exit | — |
 | `--help`, `-h` | Show usage | — |
@@ -113,13 +124,13 @@ docs/
 
 ## CI
 
-`.github/workflows/cpp-ray-tracer.yml` builds with g++ on Ubuntu, runs the
-self-test and a smoke render. It is written for a repository where this
-project lives in a `cpp-ray-tracer/` folder (path filters and working
-directory are set accordingly).
+The workflow at the repository root
+(`.github/workflows/cpp-ray-tracer.yml`) builds with g++ on Ubuntu, runs
+the self-test and a smoke render on every push touching `cpp-ray-tracer/**`.
+Badge at the top of this README shows its status.
 
 ## Limitations / next steps
 
-- Single-threaded; a thread pool over image rows is the obvious speedup
-- PPM only — PNG output would need an encoder (deliberately no dependencies)
+- PPM only (P3/P6) — PNG output would need an encoder (deliberately no
+  dependencies)
 - No textures, lights-as-objects, BVH acceleration or depth of field yet

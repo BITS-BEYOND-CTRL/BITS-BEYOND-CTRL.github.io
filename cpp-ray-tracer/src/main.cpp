@@ -1,22 +1,31 @@
 // Crimson Ray Tracer — a small, dependency-free C++17 path tracer.
 //
 // Scene: diffuse / metal / glass spheres on an infinite plane, antialiased
-// by jittered multi-sampling, gamma-corrected, written as a PPM (P3) image.
+// by jittered multi-sampling, gamma-corrected, written as a PPM image
+// (text P3 by default, binary P6 with --binary). Rows render in parallel
+// across std::thread workers with a deterministic per-row RNG stream.
 //
 // Usage:
 //   raytracer [--width N] [--samples N] [--depth N] [--seed N]
-//             [--output FILE]
+//             [--threads N] [--binary] [--output FILE]
 //   raytracer --self-test
 //   raytracer --help
 
+#include <algorithm>
 #include <array>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <ostream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
+#include <vector>
 
 #include "camera.h"
 #include "hittable.h"
@@ -33,13 +42,15 @@ struct Options {
     int samples = 32;   // samples per pixel (antialiasing)
     int depth = 16;     // max ray bounces
     unsigned int seed = 42;
+    int threads = 0;    // 0 = auto (hardware concurrency), 1 = single-threaded
+    bool binary = false;  // binary PPM (P6) instead of text (P3)
     std::string output = "render.ppm";
     bool self_test = false;
     bool help = false;
 };
 
 int parse_positive_int(const std::string& value, const std::string& flag,
-                       int max_value) {
+                       int max_value, int min_value = 1) {
     std::size_t used = 0;
     long n = -1;
     try {
@@ -47,8 +58,9 @@ int parse_positive_int(const std::string& value, const std::string& flag,
     } catch (...) {
         throw std::runtime_error(flag + " expects an integer, got '" + value + "'");
     }
-    if (used != value.size() || n < 1 || n > max_value) {
-        throw std::runtime_error(flag + " must be between 1 and " +
+    if (used != value.size() || n < min_value || n > max_value) {
+        throw std::runtime_error(flag + " must be between " +
+                                 std::to_string(min_value) + " and " +
                                  std::to_string(max_value) + ", got '" + value + "'");
     }
     return static_cast<int>(n);
@@ -75,6 +87,10 @@ Options parse_args(int argc, char** argv) {
         } else if (arg == "--seed") {
             opt.seed = static_cast<unsigned int>(
                 parse_positive_int(need_value(arg), arg, 2000000000));
+        } else if (arg == "--threads") {
+            opt.threads = parse_positive_int(need_value(arg), arg, 1024, 0);
+        } else if (arg == "--binary" || arg == "--p6") {
+            opt.binary = true;
         } else if (arg == "--output" || arg == "-o") {
             opt.output = need_value(arg);
         } else {
@@ -93,6 +109,8 @@ void print_help() {
         "  --samples N   samples per pixel, AA        (default 32)\n"
         "  --depth N     max ray bounces              (default 16)\n"
         "  --seed N      RNG seed for reproducibility (default 42)\n"
+        "  --threads N   render threads, 0 = auto     (default 0)\n"
+        "  --binary      binary PPM (P6), ~3x smaller (default text P3)\n"
         "  --output FILE PPM output path, -o          (default render.ppm)\n"
         "  --self-test   run built-in assertions and exit\n"
         "  --help, -h    show this help\n\n"
@@ -166,39 +184,95 @@ std::array<int, 3> to_rgb_bytes(const Color& accumulated, int samples) {
     return out;
 }
 
+using Framebuffer = std::vector<std::array<unsigned char, 3>>;
+
+// 0 (auto) -> hardware concurrency; always at least 1, never more than rows.
+int resolve_threads(int requested, int height) {
+    unsigned int n = requested > 0
+                         ? static_cast<unsigned int>(requested)
+                         : std::thread::hardware_concurrency();
+    if (n == 0) n = 1;  // hardware_concurrency may report 0
+    return static_cast<int>(
+        std::min<unsigned int>(n, static_cast<unsigned int>(std::max(1, height))));
+}
+
+// Write the framebuffer as PPM: text P3, or binary P6 (~3x smaller, and
+// much faster to write at 1080p+). P6 payload is exactly width*height*3 bytes.
+void write_ppm(std::ostream& out, const Framebuffer& frame, int width,
+               int height, bool binary) {
+    out << (binary ? "P6\n" : "P3\n") << width << ' ' << height << "\n255\n";
+    if (binary) {
+        out.write(reinterpret_cast<const char*>(frame.data()),
+                  static_cast<std::streamsize>(frame.size() * 3));
+    } else {
+        for (const auto& px : frame) {
+            out << static_cast<int>(px[0]) << ' ' << static_cast<int>(px[1])
+                << ' ' << static_cast<int>(px[2]) << '\n';
+        }
+    }
+}
+
 int render(const Options& opt) {
-    set_seed(opt.seed);
     const double aspect = 16.0 / 9.0;
     const int width = opt.width;
     const int height = std::max(1, static_cast<int>(width / aspect));
+    const int threads = resolve_threads(opt.threads, height);
 
     HittableList world = build_scene();
     Camera camera(aspect, 42.0, Point3(0.0, 0.55, 1.65),
                   Point3(0.0, -0.05, -1.35), Vec3(0, 1, 0));
 
-    std::ofstream out(opt.output);
+    // Fail fast on an unwritable path before spending time rendering.
+    std::ofstream out(opt.output, std::ios::binary);
     if (!out) {
         std::cerr << "error: cannot open '" << opt.output
                   << "' for writing (does the directory exist?)\n";
         return 1;
     }
-    out << "P3\n" << width << ' ' << height << "\n255\n";
 
-    for (int j = 0; j < height; ++j) {
-        std::fprintf(stderr, "\rRendering %d/%d rows", j + 1, height);
-        for (int i = 0; i < width; ++i) {
-            Color pixel(0, 0, 0);
-            for (int s = 0; s < opt.samples; ++s) {
-                double u = (i + random_double()) / width;
-                double v = (j + random_double()) / height;
-                pixel += ray_color(camera.get_ray(u, v), opt.depth, world);
+    Framebuffer frame(static_cast<std::size_t>(width) * height);
+    std::atomic<int> next_row{0};
+    std::atomic<int> done_rows{0};
+
+    auto worker = [&]() {
+        while (true) {
+            int j = next_row.fetch_add(1);
+            if (j >= height) break;
+            // Deterministic per-row stream: same image for any thread
+            // count or scheduling order.
+            set_seed(opt.seed ^ static_cast<unsigned int>(j));
+            for (int i = 0; i < width; ++i) {
+                Color pixel(0, 0, 0);
+                for (int s = 0; s < opt.samples; ++s) {
+                    double u = (i + random_double()) / width;
+                    double v = (j + random_double()) / height;
+                    pixel += ray_color(camera.get_ray(u, v), opt.depth, world);
+                }
+                auto rgb = to_rgb_bytes(pixel, opt.samples);
+                frame[static_cast<std::size_t>(j) * width + i] = {
+                    static_cast<unsigned char>(rgb[0]),
+                    static_cast<unsigned char>(rgb[1]),
+                    static_cast<unsigned char>(rgb[2])};
             }
-            auto rgb = to_rgb_bytes(pixel, opt.samples);
-            out << rgb[0] << ' ' << rgb[1] << ' ' << rgb[2] << '\n';
+            done_rows.fetch_add(1);
         }
+    };
+
+    std::vector<std::thread> pool;
+    pool.reserve(static_cast<std::size_t>(threads));
+    for (int t = 0; t < threads; ++t) pool.emplace_back(worker);
+    while (done_rows.load() < height) {
+        std::fprintf(stderr, "\rRendering %d/%d rows (%d threads)",
+                     done_rows.load(), height, threads);
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
-    std::fprintf(stderr, "\rDone: %dx%d, %d samples/pixel -> %s\n",
-                 width, height, opt.samples, opt.output.c_str());
+    for (auto& th : pool) th.join();
+
+    write_ppm(out, frame, width, height, opt.binary);
+    out.flush();
+    std::fprintf(stderr, "\rDone: %dx%d, %d samples/pixel, %d threads, %s -> %s\n",
+                 width, height, opt.samples, threads,
+                 opt.binary ? "P6" : "P3", opt.output.c_str());
     return out ? 0 : 1;
 }
 
@@ -360,6 +434,46 @@ int run_self_test() {
     check(vec_near(ray_color(Ray(Point3(0, 0, 0), Vec3(0, 0, -1)), 0, world),
                    Color(0, 0, 0)), "depth 0 returns black");
 
+    // random_in_unit_sphere: inside the sphere, never (near-)zero, finite —
+    // the NaN guard keeps unit_vector() away from a zero-length sample.
+    {
+        bool ok = true;
+        for (int i = 0; i < 1000; ++i) {
+            Vec3 p = random_in_unit_sphere();
+            double lensq = p.length_squared();
+            if (!(lensq > 1e-160 && lensq < 1.0)) ok = false;
+            Vec3 u = random_unit_vector();
+            if (!std::isfinite(u.x() + u.y() + u.z())) ok = false;
+        }
+        check(ok, "random_in_unit_sphere guarded + finite unit vectors");
+    }
+
+    // Thread resolution: explicit count honoured, capped at row count,
+    // auto never returns 0.
+    check(resolve_threads(1, 100) == 1, "threads=1 stays single");
+    check(resolve_threads(4, 100) == 4, "threads=4 honoured");
+    check(resolve_threads(64, 10) == 10, "threads capped at height");
+    check(resolve_threads(0, 100) >= 1, "threads auto >= 1");
+    check(resolve_threads(0, 1) == 1, "threads auto capped at 1 row");
+
+    // PPM writer: P6 header + exact binary payload; P3 stays text.
+    {
+        Framebuffer frame = {{255, 0, 0}, {0, 128, 255}};
+        std::ostringstream bin(std::ios::binary);
+        write_ppm(bin, frame, 2, 1, true);
+        std::string bytes = bin.str();
+        check(bytes.rfind("P6\n2 1\n255\n", 0) == 0, "P6 header");
+        check(bytes.size() == std::string("P6\n2 1\n255\n").size() + 6,
+              "P6 payload is width*height*3 bytes");
+        check(static_cast<unsigned char>(bytes[bytes.size() - 6]) == 255 &&
+              static_cast<unsigned char>(bytes[bytes.size() - 1]) == 255 &&
+              static_cast<unsigned char>(bytes[bytes.size() - 2]) == 128,
+              "P6 payload bytes in order");
+        std::ostringstream txt;
+        write_ppm(txt, frame, 2, 1, false);
+        check(txt.str() == "P3\n2 1\n255\n255 0 0\n0 128 255\n", "P3 text output");
+    }
+
     // CLI parsing
     {
         char a0[] = "raytracer";
@@ -367,6 +481,21 @@ int run_self_test() {
         Options o = parse_args(1, argv);
         check(o.width == 640 && o.samples == 32 && o.output == "render.ppm",
               "CLI defaults");
+        check(o.threads == 0 && !o.binary, "CLI threads/binary defaults");
+    }
+    {
+        char a0[] = "raytracer"; char a1[] = "--threads"; char a2[] = "4";
+        char a3[] = "--binary";
+        char* argv[] = {a0, a1, a2, a3};
+        Options o = parse_args(4, argv);
+        check(o.threads == 4 && o.binary, "CLI --threads/--binary");
+    }
+    {
+        char a0[] = "raytracer"; char a1[] = "--threads"; char a2[] = "-1";
+        char* argv[] = {a0, a1, a2};
+        bool threw = false;
+        try { parse_args(3, argv); } catch (const std::runtime_error&) { threw = true; }
+        check(threw, "CLI rejects threads -1");
     }
     {
         char a0[] = "raytracer"; char a1[] = "--width"; char a2[] = "320";

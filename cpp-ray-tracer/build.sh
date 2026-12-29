@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 CXX="${CXX:-g++}"
-"$CXX" -std=c++17 -O2 -Wall -Wextra -Wpedantic -Iinclude \
+"$CXX" -std=c++17 -O2 -Wall -Wextra -Wpedantic -pthread -Iinclude \
     src/main.cpp -o raytracer
 
 echo "Built ./raytracer"

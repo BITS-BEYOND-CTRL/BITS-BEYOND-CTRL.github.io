@@ -11,6 +11,8 @@ endif()
 
 add_executable(raytracer src/main.cpp)
 target_include_directories(raytracer PRIVATE include)
+find_package(Threads REQUIRED)
+target_link_libraries(raytracer PRIVATE Threads::Threads)
 
 if(MSVC)
   target_compile_options(raytracer PRIVATE /W4)
