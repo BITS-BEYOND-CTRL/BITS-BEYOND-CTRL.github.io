@@ -6,8 +6,14 @@ import java.awt.*;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 
-/** Swing GUI: pick a folder, preview the plan, organize, undo. Teal theme. */
+/**
+ * Swing GUI: pick a folder, preview the plan, organize, undo. Teal theme.
+ * All file work runs on a SwingWorker so big folders never freeze the window.
+ */
 public class Gui {
     private static final Color TEAL = new Color(0, 150, 136);
     private static final Color DARK = new Color(18, 32, 38);
@@ -16,7 +22,7 @@ public class Gui {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Java File Organizer");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(820, 560);
+            frame.setSize(860, 600);
             frame.setLocationRelativeTo(null);
 
             JLabel pathLabel = new JLabel("No folder chosen");
@@ -25,6 +31,8 @@ public class Gui {
             JButton organizeBtn = styledButton("Organize");
             JButton undoBtn = styledButton("Undo");
             JCheckBox recursive = new JCheckBox("Include subfolders");
+            JTextField rulesField = new JTextField(22);
+            rulesField.setToolTipText("Custom rules, e.g. pdf=Study, epub=Books");
             JLabel status = new JLabel("Pick a messy folder to begin.");
 
             DefaultTableModel model = new DefaultTableModel(
@@ -33,7 +41,7 @@ public class Gui {
             table.setRowHeight(24);
 
             final Path[] chosen = {null};
-            Organizer organizer = new Organizer();
+            List<JButton> actionButtons = List.of(previewBtn, organizeBtn, undoBtn, choose);
 
             choose.addActionListener(e -> {
                 JFileChooser chooser = new JFileChooser();
@@ -48,41 +56,61 @@ public class Gui {
 
             previewBtn.addActionListener(e -> {
                 if (chosen[0] == null) { status.setText("Choose a folder first."); return; }
+                Organizer organizer;
                 try {
-                    List<Organizer.PlannedMove> plan =
-                            organizer.preview(chosen[0], recursive.isSelected());
-                    model.setRowCount(0);
-                    for (Organizer.PlannedMove m : plan) {
-                        model.addRow(new Object[]{m.source().getFileName().toString(),
-                                m.category() + "/", Organizer.humanSize(m.size())});
-                    }
-                    status.setText(plan.size() + " files ready. Nothing moved yet.");
-                } catch (Exception ex) {
+                    organizer = organizerFrom(rulesField);
+                } catch (IllegalArgumentException ex) {
                     status.setText("Error: " + ex.getMessage());
+                    return;
                 }
+                Path dir = chosen[0];
+                boolean rec = recursive.isSelected();
+                status.setText("Scanning…");
+                runAsync(actionButtons, status,
+                        () -> organizer.preview(dir, rec),
+                        plan -> {
+                            model.setRowCount(0);
+                            for (Organizer.PlannedMove m : plan) {
+                                model.addRow(new Object[]{m.source().getFileName().toString(),
+                                        m.category() + "/", Organizer.humanSize(m.size())});
+                            }
+                            status.setText(plan.size() + " files ready. Nothing moved yet.");
+                        });
             });
 
             organizeBtn.addActionListener(e -> {
                 if (chosen[0] == null) { status.setText("Choose a folder first."); return; }
+                Organizer organizer;
                 try {
-                    Organizer.Result r = organizer.organize(chosen[0], recursive.isSelected());
-                    model.setRowCount(0);
-                    status.setText("Organized " + r.moved() + " files. Undo is available.");
-                } catch (Exception ex) {
+                    organizer = organizerFrom(rulesField);
+                } catch (IllegalArgumentException ex) {
                     status.setText("Error: " + ex.getMessage());
+                    return;
                 }
+                Path dir = chosen[0];
+                boolean rec = recursive.isSelected();
+                status.setText("Organizing…");
+                runAsync(actionButtons, status,
+                        () -> organizer.organize(dir, rec),
+                        r -> {
+                            model.setRowCount(0);
+                            status.setText("Organized " + r.moved() + " files"
+                                    + (r.skipped() > 0 ? ", skipped " + r.skipped() : "")
+                                    + (r.manifest() != null
+                                            ? ". Undo is available."
+                                            : ". Nothing to move."));
+                        });
             });
 
             undoBtn.addActionListener(e -> {
                 if (chosen[0] == null) { status.setText("Choose a folder first."); return; }
-                try {
-                    int restored = organizer.undo(chosen[0]);
-                    status.setText(restored > 0
-                            ? "Restored " + restored + " files."
-                            : "Nothing to undo.");
-                } catch (Exception ex) {
-                    status.setText("Error: " + ex.getMessage());
-                }
+                Path dir = chosen[0];
+                status.setText("Undoing…");
+                runAsync(actionButtons, status,
+                        () -> new Organizer().undo(dir),
+                        restored -> status.setText(restored > 0
+                                ? "Restored " + restored + " files."
+                                : "Nothing to undo."));
             });
 
             JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -90,7 +118,10 @@ public class Gui {
             pathLabel.setForeground(Color.WHITE);
             recursive.setForeground(Color.WHITE);
             recursive.setBackground(DARK);
+            JLabel rulesLabel = new JLabel("Rules:");
+            rulesLabel.setForeground(Color.WHITE);
             top.add(choose); top.add(pathLabel); top.add(recursive);
+            top.add(rulesLabel); top.add(rulesField);
 
             JPanel bottom = new JPanel(new FlowLayout(FlowLayout.LEFT));
             bottom.add(previewBtn); bottom.add(organizeBtn); bottom.add(undoBtn);
@@ -101,6 +132,31 @@ public class Gui {
             frame.add(bottom, BorderLayout.SOUTH);
             frame.setVisible(true);
         });
+    }
+
+    private static Organizer organizerFrom(JTextField rulesField) {
+        Map<String, String> rules = Main.parseRuleSpec(rulesField.getText());
+        return new Organizer(rules);
+    }
+
+    /** Run file work off the EDT; buttons disabled meanwhile, result on EDT. */
+    private static <T> void runAsync(List<JButton> buttons, JLabel status,
+                                     Callable<T> work, Consumer<T> onDone) {
+        buttons.forEach(b -> b.setEnabled(false));
+        new SwingWorker<T, Void>() {
+            @Override protected T doInBackground() throws Exception {
+                return work.call();
+            }
+            @Override protected void done() {
+                buttons.forEach(b -> b.setEnabled(true));
+                try {
+                    onDone.accept(get());
+                } catch (Exception ex) {
+                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                    status.setText("Error: " + cause.getMessage());
+                }
+            }
+        }.execute();
     }
 
     private static JButton styledButton(String text) {

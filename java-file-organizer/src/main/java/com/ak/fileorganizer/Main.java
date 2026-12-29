@@ -7,14 +7,19 @@ import java.util.*;
 /**
  * Java File Organizer — tidy any messy folder in seconds.
  *
- * Usage:
+ * Usage (flags may come before or after the folder):
  *   java -jar file-organizer.jar                 -> GUI (if display available)
  *   java -jar file-organizer.jar preview <dir>   -> dry-run, moves nothing
  *   java -jar file-organizer.jar organize <dir> [--recursive] [--rule pdf=Study]
+ *   java -jar file-organizer.jar organize --recursive --rule=pdf=Study <dir>
  *   java -jar file-organizer.jar undo <dir>      -> reverse last organize
  *   java -jar file-organizer.jar stats <dir>     -> category summary
  */
 public class Main {
+
+    /** Parsed CLI: folder + flags, in whatever order the user typed them. */
+    record CliArgs(Path dir, boolean recursive, Map<String, String> rules) {}
+
     public static void main(String[] args) throws Exception {
         if (args.length == 0) {
             if (GraphicsEnvironment.isHeadless()) {
@@ -28,10 +33,17 @@ public class Main {
         if (command.equals("help") || command.equals("--help")) { printHelp(); return; }
         if (args.length < 2) { printHelp(); return; }
 
-        Path dir = Path.of(args[1]).toAbsolutePath();
-        boolean recursive = Arrays.asList(args).contains("--recursive");
-        Map<String, String> rules = parseRules(args);
-        Organizer organizer = new Organizer(rules);
+        CliArgs cli;
+        try {
+            cli = parseCli(Arrays.copyOfRange(args, 1, args.length));
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+            printHelp();
+            return;
+        }
+        Path dir = cli.dir();
+        boolean recursive = cli.recursive();
+        Organizer organizer = new Organizer(cli.rules());
 
         switch (command) {
             case "preview" -> {
@@ -50,7 +62,11 @@ public class Main {
                         + (r.skipped() > 0 ? ", skipped " + r.skipped() : "")
                         + " in " + dir);
                 printStats(organizer, r.moves());
-                System.out.println("Undo anytime:  undo " + dir);
+                if (r.manifest() != null) {
+                    System.out.println("Undo anytime:  undo " + dir);
+                } else {
+                    System.out.println("Nothing to move — folder already organized.");
+                }
             }
             case "undo" -> {
                 int restored = organizer.undo(dir);
@@ -63,29 +79,71 @@ public class Main {
         }
     }
 
+    /**
+     * Flags anywhere: --recursive, --rule pdf=Study and --rule=pdf=Study.
+     * The first non-flag argument is the folder.
+     */
+    static CliArgs parseCli(String[] args) {
+        Path dir = null;
+        boolean recursive = false;
+        Map<String, String> rules = new HashMap<>();
+        for (int i = 0; i < args.length; i++) {
+            String arg = args[i];
+            if (arg.equals("--recursive") || arg.equals("-r")) {
+                recursive = true;
+            } else if (arg.equals("--rule")) {
+                if (i + 1 >= args.length) {
+                    throw new IllegalArgumentException("--rule needs a value like pdf=Study");
+                }
+                putRule(rules, args[++i]);
+            } else if (arg.startsWith("--rule=")) {
+                putRule(rules, arg.substring("--rule=".length()));
+            } else if (arg.startsWith("--")) {
+                throw new IllegalArgumentException("Unknown flag: " + arg);
+            } else if (dir == null) {
+                dir = Path.of(arg).toAbsolutePath();
+            } else {
+                throw new IllegalArgumentException("Unexpected extra argument: " + arg);
+            }
+        }
+        if (dir == null) throw new IllegalArgumentException("Missing folder argument.");
+        return new CliArgs(dir, recursive, rules);
+    }
+
+    private static void putRule(Map<String, String> rules, String spec) {
+        String[] kv = spec.split("=", 2);
+        if (kv.length != 2 || kv[0].isBlank() || kv[1].isBlank()) {
+            throw new IllegalArgumentException(
+                    "Bad --rule '" + spec + "' (expected like pdf=Study)");
+        }
+        rules.put(kv[0].trim(), kv[1].trim());
+    }
+
+    /**
+     * Parse a GUI-style rules field: "pdf=Study, epub=Books" (comma or
+     * semicolon separated). Blank input means no custom rules.
+     */
+    static Map<String, String> parseRuleSpec(String spec) {
+        Map<String, String> rules = new HashMap<>();
+        if (spec == null || spec.isBlank()) return rules;
+        for (String part : spec.split("[,;]")) {
+            if (!part.isBlank()) putRule(rules, part.trim());
+        }
+        return rules;
+    }
+
     private static void printStats(Organizer organizer, List<Organizer.PlannedMove> plan) {
         System.out.println("Summary:");
         organizer.stats(plan).forEach((cat, v) ->
                 System.out.printf("  %-12s %4d files  %s%n", cat, v[0], Organizer.humanSize(v[1])));
     }
 
-    private static Map<String, String> parseRules(String[] args) {
-        Map<String, String> rules = new HashMap<>();
-        for (String arg : args) {
-            if (arg.startsWith("--rule=")) {
-                String[] kv = arg.substring(7).split("=", 2);
-                if (kv.length == 2) rules.put(kv[0], kv[1]);
-            }
-        }
-        return rules;
-    }
-
     private static void printHelp() {
         System.out.println("""
                 Java File Organizer — tidy any messy folder in seconds.
 
-                Usage:
-                  preview  <folder> [--recursive] [--rule=pdf=Study]
+                Usage (flags may come before or after the folder):
+                  preview  <folder> [--recursive] [--rule pdf=Study]
                   organize <folder> [--recursive] [--rule=pdf=Study]
                   undo     <folder>
                   stats    <folder>

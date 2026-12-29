@@ -63,6 +63,89 @@ public class OrganizerTest {
         var stats = org.stats(org.preview(dir, true));
         check("stats has Images", stats.containsKey("Images"));
 
+        // --- Regression tests for the review round ---
+
+        // 1. Two organize runs back-to-back keep separate undo manifests
+        Path dir2 = Files.createTempDirectory("organizer-manifests");
+        Files.writeString(dir2.resolve("one.jpg"), "1");
+        var run1 = org.organize(dir2, false);
+        Files.writeString(dir2.resolve("two.jpg"), "2");
+        var run2 = org.organize(dir2, false);
+        check("same-second runs get distinct manifests",
+                run1.manifest() != null && run2.manifest() != null
+                        && !run1.manifest().equals(run2.manifest())
+                        && Files.exists(run1.manifest()) && Files.exists(run2.manifest()));
+        check("undo newest, then older manifest still there",
+                org.undo(dir2) == 1 && Files.exists(dir2.resolve("two.jpg"))
+                        && Files.exists(run1.manifest()));
+        check("undo older run too",
+                org.undo(dir2) == 1 && Files.exists(dir2.resolve("one.jpg")));
+        check("undo removes empty category folder it created",
+                !Files.exists(dir2.resolve("Images")));
+
+        // 2. Recursive scan must not pull files out of nested category folders
+        Path dir3 = Files.createTempDirectory("organizer-recursive");
+        Files.createDirectories(dir3.resolve("Images/2024"));
+        Files.writeString(dir3.resolve("Images/2024/keep.jpg"), "keep");
+        Files.writeString(dir3.resolve("Images/top.jpg"), "top");
+        Path inbox = Files.createDirectory(dir3.resolve("inbox"));
+        Files.writeString(inbox.resolve("new.png"), "new");
+        var recPlan = org.preview(dir3, true);
+        check("recursive skips nested category files",
+                recPlan.size() == 1
+                        && recPlan.get(0).source().getFileName().toString().equals("new.png"));
+        org.organize(dir3, true);
+        check("nested category file untouched",
+                Files.exists(dir3.resolve("Images/2024/keep.jpg")));
+
+        // 3. Empty organize writes no manifest and does not break undo chaining
+        Path dir4 = Files.createTempDirectory("organizer-empty");
+        Files.writeString(dir4.resolve("x.pdf"), "x");
+        var realRun = org.organize(dir4, false);
+        var emptyRun = org.organize(dir4, false);
+        check("empty run moves 0, manifest null",
+                emptyRun.moved() == 0 && emptyRun.manifest() == null);
+        check("undo after empty run restores real run",
+                org.undo(dir4) == 1 && Files.exists(dir4.resolve("x.pdf")));
+        check("undo removed created Documents folder",
+                !Files.exists(dir4.resolve("Documents")));
+
+        // Undo keeps a category folder that existed before the run
+        Path dir5 = Files.createTempDirectory("organizer-keepdir");
+        Files.createDirectory(dir5.resolve("Images"));
+        Files.writeString(dir5.resolve("y.jpg"), "y");
+        org.organize(dir5, false);
+        org.undo(dir5);
+        check("pre-existing category folder kept after undo",
+                Files.isDirectory(dir5.resolve("Images")));
+
+        // 4. Duplicate renaming preserves extension casing
+        Path dir6 = Files.createTempDirectory("organizer-case");
+        Files.writeString(dir6.resolve("PHOTO.JPG"), "first");
+        org.organize(dir6, false);
+        Files.writeString(dir6.resolve("PHOTO.JPG"), "second");
+        org.organize(dir6, false);
+        check("duplicate keeps .JPG casing",
+                Files.exists(dir6.resolve("Images/PHOTO (1).JPG")));
+
+        // 5. CLI flags in any order; --rule with space or =
+        var cli1 = Main.parseCli(new String[]{"--recursive", dir.toString()});
+        check("flag before folder", cli1.recursive()
+                && cli1.dir().equals(dir.toAbsolutePath()));
+        var cli2 = Main.parseCli(new String[]{dir.toString(), "--rule", "pdf=Study"});
+        check("--rule with space", cli2.rules().equals(Map.of("pdf", "Study")));
+        var cli3 = Main.parseCli(new String[]{"--rule=pdf=Study", "--recursive", dir.toString()});
+        check("--rule= before folder", cli3.recursive()
+                && cli3.rules().equals(Map.of("pdf", "Study")));
+        boolean badRule = false;
+        try { Main.parseCli(new String[]{dir.toString(), "--rule"}); }
+        catch (IllegalArgumentException e) { badRule = true; }
+        check("--rule without value rejected", badRule);
+        check("GUI rule spec parses",
+                Main.parseRuleSpec("pdf=Study, epub=Books")
+                        .equals(Map.of("pdf", "Study", "epub", "Books")));
+        check("blank rule spec empty", Main.parseRuleSpec("  ").isEmpty());
+
         System.out.printf("%n%d passed, %d failed%n", passed, failed);
         if (failed > 0) System.exit(1);
     }

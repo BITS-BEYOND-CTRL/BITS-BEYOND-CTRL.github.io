@@ -10,12 +10,12 @@ Part of my Java project series. No external dependencies — pure JDK 17+.
 
 - **Preview before anything moves** — dry-run plan with file, destination, size
 - **8 categories** — Images, Documents, Audio, Video, Archives, Code, Apps, Others
-- **Undo** — every organize run writes a manifest; undo restores exact original paths
-- **Duplicate-safe** — `a.jpg` + `a.jpg` becomes `a.jpg` + `a (1).jpg`, never overwrites
-- **Custom rules** — `--rule=pdf=Study` sends PDFs to your own folder
-- **Recursive mode** — include subfolders, skip already-organized category folders
+- **Undo** — every non-empty organize run writes its own manifest (millisecond + sequence name, never overwritten); undo restores exact original paths and removes empty category folders it created
+- **Duplicate-safe** — `a.jpg` + `a.jpg` becomes `a.jpg` + `a (1).jpg` (extension casing preserved: `PHOTO (1).JPG`), never overwrites
+- **Custom rules** — `--rule pdf=Study` or `--rule=pdf=Study` sends PDFs to your own folder; GUI has a Rules field (`pdf=Study, epub=Books`)
+- **Recursive mode** — include subfolders, skip already-organized category folders at any depth
 - **Stats** — per-category file counts and total size
-- **GUI + CLI** — Swing desktop app (teal theme) or terminal commands
+- **GUI + CLI** — Swing desktop app (teal theme, background workers so it never freezes) or terminal commands; flags work before or after the folder
 
 ## Quick start
 
@@ -26,7 +26,8 @@ java -jar file-organizer.jar preview ~/Downloads
 java -jar file-organizer.jar organize ~/Downloads
 java -jar file-organizer.jar undo ~/Downloads
 java -jar file-organizer.jar stats ~/Downloads
-java -jar file-organizer.jar organize ~/Downloads --recursive --rule=pdf=Study
+java -jar file-organizer.jar organize ~/Downloads --recursive --rule pdf=Study
+java -jar file-organizer.jar organize --recursive --rule=pdf=Study ~/Downloads
 ```
 
 ## Tests
@@ -36,7 +37,13 @@ java -jar file-organizer.jar organize ~/Downloads --recursive --rule=pdf=Study
 ```
 
 Plain-Java test harness (no JUnit dependency): category mapping, preview,
-organize, duplicate renaming, undo, recursive scan and stats.
+organize, duplicate renaming, undo, recursive scan, stats, plus regression
+tests for manifest collisions, nested category folders, empty-run undo
+chaining, extension casing and CLI flag order.
+
+A ready-to-use CI workflow (`.github/workflows/java-file-organizer.yml` in
+this folder) runs `bash build.sh && bash test.sh` on every push once copied
+to the repository root. Windows build: `build.bat`.
 
 ## How it works
 
