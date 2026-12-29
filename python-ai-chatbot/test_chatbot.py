@@ -4,10 +4,13 @@
 Run:  python3 chatbot.py --self-test     (or: python3 -m unittest -v)
 """
 
+import io
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import chatbot
 from chatbot import (
@@ -104,7 +107,8 @@ class ConversationTests(unittest.TestCase):
 
     def test_from_json_rejects_garbage(self):
         for bad in ("not json", "[]", '{"messages": "x"}',
-                    '{"messages": [{"role": "hacker", "content": "x"}]}'):
+                    '{"messages": [{"role": "hacker", "content": "x"}]}',
+                    '{"messages": [123]}'):
             with self.assertRaises(ChatError):
                 Conversation.from_json(bad)
 
@@ -182,6 +186,21 @@ class ClientTests(unittest.TestCase):
         with self.assertRaises(ChatError):
             ChatClient(api_key="k", temperature=9)
 
+    def test_timeout_validated(self):
+        for bad in (-1, 0, math.nan, math.inf):
+            with self.assertRaises(ChatError):
+                ChatClient(api_key="x", timeout=bad)
+
+    def test_failed_ask_restores_trimmed_history(self):
+        client, _ = self.client([(401, b'{"error":{"message":"no"}}')])
+        conv = Conversation(system="", max_chars=10)
+        conv.add("user", "old-q")
+        conv.add("assistant", "old-a")
+        with self.assertRaises(ChatError):
+            ask(client, conv, "x" * 50)  # trims everything, then fails
+        self.assertEqual([m.content for m in conv.messages],
+                         ["old-q", "old-a"])
+
     def test_parse_reply_bad_shape(self):
         with self.assertRaises(ChatError):
             parse_reply({"choices": []})
@@ -240,6 +259,9 @@ class CommandTests(unittest.TestCase):
             exported = str(Path(tmp) / "chat.md")
             handle_command(f"/export {exported}", conv)
             self.assertIn("**You:** q", Path(exported).read_text())
+            nested = str(Path(tmp) / "chats" / "session.json")
+            handle_command(f"/save {nested}", conv)
+            self.assertTrue(Path(nested).exists())
 
     def test_save_requires_path(self):
         with self.assertRaises(ChatError):
@@ -270,7 +292,23 @@ class DemoAndReplTests(unittest.TestCase):
         import os
         saved = {k: os.environ.pop(k, None) for k in chatbot.KEY_ENV_VARS}
         try:
-            self.assertEqual(chatbot.main(["hello"]), 1)
+            with mock.patch("sys.stdin", io.StringIO()):
+                self.assertEqual(chatbot.main(["hello"]), 1)
+        finally:
+            for key, value in saved.items():
+                if value is not None:
+                    os.environ[key] = value
+
+    def test_resolve_key_empty_prompt_errors(self):
+        import os
+        saved = {k: os.environ.pop(k, None) for k in chatbot.KEY_ENV_VARS}
+        try:
+            args = chatbot.build_parser().parse_args(["hello"])
+            tty = io.StringIO()
+            tty.isatty = lambda: True
+            with mock.patch("sys.stdin", tty):
+                with self.assertRaises(ChatError):
+                    chatbot.resolve_key(args, input_fn=lambda prompt="": "")
         finally:
             for key, value in saved.items():
                 if value is not None:

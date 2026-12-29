@@ -19,7 +19,7 @@ export OPENAI_API_KEY="sk-..."        # YOUR key — never commit it
 python3 chatbot.py                    # interactive chat
 python3 chatbot.py "Explain recursion in one line"   # one-shot
 python3 chatbot.py --demo             # offline demo, no key needed
-python3 chatbot.py --self-test        # 36 built-in checks, no network
+python3 chatbot.py --self-test        # 39 built-in checks, no network
 ```
 
 Windows (PowerShell): `$env:OPENAI_API_KEY="sk-..."` then `py chatbot.py`.
@@ -80,7 +80,7 @@ python3 chatbot.py --help
   --timeout SECONDS   default 60
   --demo              offline demo replies
   --no-key            no Authorization header (local servers)
-  --self-test         run the 36 built-in checks
+  --self-test         run the 39 built-in checks
 ```
 
 ## Tests & CI
@@ -89,7 +89,7 @@ python3 chatbot.py --help
 python3 chatbot.py --self-test     # or: python3 -m unittest -v
 ```
 
-36 checks: key lookup, URL validation, redaction, history trimming,
+39 checks: key lookup, URL validation, redaction, history trimming,
 JSON/Markdown round-trips, request shape, retry/rollback behaviour,
 SSE parsing, slash commands, demo mode and the REPL loop. CI
 (`.github/workflows/python-ai-chatbot.yml` at the repository root) runs

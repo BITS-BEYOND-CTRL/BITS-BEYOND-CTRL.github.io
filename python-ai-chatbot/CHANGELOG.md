@@ -8,3 +8,8 @@
 - Offline `--demo` mode and `--no-key` local-server mode (Ollama/LM Studio).
 - History trimming, retry with backoff, key redaction in errors,
   36 offline self-tests, GitHub Actions CI.
+
+## Unreleased
+- Hardening: nested CI workflow removed (root workflow active), rollback
+  restores trimmed history, timeout/message validation, nested
+  /save paths, empty key prompt rejected, 39 self-tests.

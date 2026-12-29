@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import getpass
 import json
+import math
 import os
 import sys
 import time
@@ -78,6 +79,8 @@ class Message:
 
     @staticmethod
     def from_dict(data: dict) -> "Message":
+        if not isinstance(data, dict):
+            raise ChatError(f"Invalid message in saved chat: {data!r}")
         role = str(data.get("role", "")).strip()
         if role not in ("system", "user", "assistant"):
             raise ChatError(f"Invalid message role in saved chat: {role!r}")
@@ -248,6 +251,8 @@ class ChatClient:
             raise ChatError("Model name is empty.")
         if not 0.0 <= self.temperature <= 2.0:
             raise ChatError("Temperature must be between 0 and 2.")
+        if not math.isfinite(self.timeout) or self.timeout <= 0:
+            raise ChatError("Timeout must be a positive number of seconds.")
 
     def build_body(self, conversation: Conversation, stream: bool = False) -> bytes:
         return json.dumps({
@@ -335,7 +340,10 @@ def handle_command(line: str, conversation: Conversation) -> Optional[str]:
             raise ChatError(f"Usage: {command} <file>")
         content = conversation.to_json() if command == "/save" \
             else conversation.to_markdown()
-        Path(arg).write_text(content, encoding="utf-8")
+        target = Path(arg)
+        if target.parent != Path("."):
+            target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
         return f"Saved to {arg}"
     if command == "/load":
         if not arg:
@@ -348,11 +356,14 @@ def handle_command(line: str, conversation: Conversation) -> Optional[str]:
 
 
 def ask(client, conversation: Conversation, prompt: str) -> Reply:
+    previous = list(conversation.messages)
     conversation.add("user", prompt)
     try:
         reply = client.chat(conversation)
     except Exception:
-        conversation.messages.pop()  # don't keep a question that never landed
+        # Restore exactly: trimming may have evicted older turns (or even
+        # the new question), so pop() could fail or lose history.
+        conversation.messages = previous
         raise
     conversation.add("assistant", reply.text)
     return reply
@@ -382,7 +393,7 @@ def repl(client, conversation: Conversation, input_fn=input,
             print_fn(f"Error: {exc}")
             continue
         print_fn(f"Assistant: {reply.text}")
-        if reply.prompt_tokens is not None:
+        if reply.prompt_tokens is not None and reply.completion_tokens is not None:
             print_fn(f"  [{reply.prompt_tokens}+{reply.completion_tokens} tokens]")
 
 
@@ -418,7 +429,12 @@ def resolve_key(args, input_fn=getpass.getpass) -> str:
     if key:
         return key
     if sys.stdin.isatty():
-        return input_fn("Paste your API key (hidden, not saved): ").strip()
+        key = input_fn("Paste your API key (hidden, not saved): ").strip()
+        if not key:
+            raise ChatError(
+                "No API key entered. Set OPENAI_API_KEY (your own key), "
+                "or use --demo / --no-key for a local server.")
+        return key
     raise ChatError(
         "No API key found. Set OPENAI_API_KEY (your own key), "
         "or use --demo / --no-key for a local server.")
