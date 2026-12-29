@@ -2,12 +2,18 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SiteForge AI — Generate. Pitch. Sell websites.</title>
 <meta name="description" content="Generate a custom website for any local business in 30 seconds, send a pitch link, let them edit with AI, and sell the unlock.">
+<meta name="theme-color" content="#09090b"><meta name="robots" content="index,follow">
+<link rel="canonical" href="https://bits-beyond-ctrl.github.io/siteforge/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SiteForge AI"><meta property="og:title" content="SiteForge AI — Generate. Pitch. Sell websites."><meta property="og:description" content="Forge a custom demo website for a local business, send one pitch link, let them make 3 free edits, then sell the unlock."><meta property="og:url" content="https://bits-beyond-ctrl.github.io/siteforge/">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="SiteForge AI — Generate. Pitch. Sell websites."><meta name="twitter:description" content="Custom demo websites for local businesses in 30 seconds. Pitch link, client edits, ZIP unlock.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SiteForge AI","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://bits-beyond-ctrl.github.io/siteforge/","description":"Generate, pitch and sell custom demo websites for local businesses.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23f97316'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial' font-weight='bold' fill='white'>S</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#09090b;color:#fafafa}
 a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}input,select,textarea{font-family:inherit}
-:root{--acc:#f97316;--acc2:#facc15;--card:#111113;--line:#26262b;--mut:#a1a1aa}
+:root{--acc:#f97316;--acc2:#facc15;--card:#111113;--line:#26262b;--mut:#b6b6c0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 nav.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(9,9,11,.82);border-bottom:1px solid var(--line)}
 nav.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
@@ -86,7 +92,15 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
 @keyframes sp{to{transform:rotate(360deg)}}@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .rise{animation:rise .6s ease both}
 @media(max-width:900px){.grid3,.grid2,.kpis{grid-template-columns:1fr}.studio{grid-template-columns:1fr;height:auto}.panel{border-right:0;border-bottom:1px solid var(--line)}.stage{min-height:70vh}.burger{display:block}nav.top .links{display:none;position:absolute;top:64px;left:12px;right:12px;flex-direction:column;background:#121214;border:1px solid var(--line);border-radius:16px;padding:16px;gap:14px;z-index:60}nav.top .links.open{display:flex}nav.top .btn.small{display:none}.promptbar{flex-direction:column}.promptbar .btn{justify-content:center}}
-</style></head><body>
+ :focus-visible{outline:3px solid var(--acc2);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:300;background:#fff;color:#111;padding:10px 16px;border-radius:10px;font-weight:800}.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+section.blk,.card{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.onboard{border:1px solid #4a2a10;background:linear-gradient(135deg,#1c1208,#121214);border-radius:20px;padding:22px;margin:26px auto 0;max-width:900px;text-align:left}
+.onboard ol{color:#d4d4d8;line-height:1.9;margin:10px 0 16px;padding-left:22px}
+.suggest{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
+</style></head><body><a class="skip" href="#app">Skip to content</a><div id="netBar" class="sr" role="status" aria-live="polite"></div>
 <nav class="top"><div class="wrap">
 <a class="logo" href="#/"><b>S</b>SiteForge<span style="color:var(--acc)">AI</span></a>
 <div class="links" id="navLinks"><a href="#/">Home</a><a href="#/studio">Studio</a><a href="#/admin">Lead Hunter</a><a href="#/dashboard">Dashboard</a></div>
@@ -94,7 +108,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
 <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
 <a class="btn small" href="#/studio" style="margin-left:6px">Forge a site →</a>
 </div></nav>
-<main id="app"></main>
+<main id="app" tabindex="-1" aria-label="SiteForge workspace"></main>
 <div id="overlay"></div>
 <script>
 "use strict";
@@ -102,21 +116,76 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const slugify=s=>String(s||"site").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"site";
-function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3400)}
+function toast(m){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3400)}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"Copied ✓")}catch(e){prompt("Copy this:",t)}}
 function nicheOf(x){return NICHES[x&&x.niche]||NICHES.gym}
-function agency(){DB.agency=Object.assign({name:"",phone:"",email:"",paymentLink:"",city:""},DB.agency||{});return DB.agency}
+function agency(){DB.agency=Object.assign({name:"",phone:"",email:"",paymentLink:"",city:"",trackUrl:""},DB.agency||{});return DB.agency}
 function currency(){return localStorage.getItem("sf-currency")||"INR"}
 function priceSet(cur){return (cur||currency())==="USD"?{unlock:"$29",unlockSub:" one-time",done:"$59",doneSub:" + $6/mo",agency:"$79",agencySub:"/mo",sale:"$59",saleSub:"per local sale + $6/mo",pitch:"$59 one-time + $6/month maintenance"}:{unlock:"₹2,499",unlockSub:" one-time",done:"₹5,000",doneSub:" + ₹499/mo",agency:"₹6,499",agencySub:"/mo",sale:"₹5,000",saleSub:"per local sale + ₹499/mo",pitch:"₹5,000 one-time + ₹499/month maintenance"}}
 function planPrices(cur){return (cur||currency())==="USD"?["$12","$25","$49"]:["₹999","₹1,999","₹2,999"]}
 function b64urlEncode(str){const bytes=new TextEncoder().encode(str);let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function b64urlDecode(str){str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";const bin=atob(str);const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+
+/*SF-CODEC-START*/
+/* Compact pitch codec: short keys + LZW over UTF-8 bytes, base64url. Synchronous, no library, works on any phone. */
+function lzwCompress(str){
+ const bytes=new TextEncoder().encode(str);const dict=new Map();let next=256;
+ for(let i=0;i<256;i++)dict.set(String.fromCharCode(i),i);
+ const out=[];let w="";
+ const emit=code=>{out.push(code>>8,code&255)};
+ for(const b of bytes){const c=String.fromCharCode(b),wc=w+c;
+  if(dict.has(wc))w=wc;else{emit(dict.get(w));if(next<65536)dict.set(wc,next++);w=c}}
+ if(w)emit(dict.get(w));
+ return Uint8Array.from(out);
+}
+function lzwDecompress(bytes){
+ const dict=[];for(let i=0;i<256;i++)dict[i]=String.fromCharCode(i);
+ let next=256,prev=null;const out=[];
+ for(let i=0;i+1<bytes.length;i+=2){const code=(bytes[i]<<8)|bytes[i+1];let entry;
+  if(dict[code]!==undefined)entry=dict[code];
+  else if(code===next&&prev!==null)entry=prev+prev[0];
+  else throw new Error("bad pitch code");
+  out.push(entry);
+  if(prev!==null&&next<65536)dict[next++]=prev+entry[0];
+  prev=entry}
+ const joined=out.join("");const raw=Uint8Array.from(joined,c=>c.charCodeAt(0));
+ return new TextDecoder().decode(raw);
+}
+function bytesToB64url(bytes){let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64urlToBytes(str){str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";return Uint8Array.from(atob(str),c=>c.charCodeAt(0))}
+function encodePitch(payload){
+ const json=JSON.stringify(payload);
+ const packed="z."+bytesToB64url(lzwCompress(json));
+ const plain=b64urlEncode(json);
+ return packed.length<plain.length?packed:plain;
+}
+function decodePitch(data){
+ const raw=decodeURIComponent(data);
+ if(raw.startsWith("z."))return JSON.parse(lzwDecompress(b64urlToBytes(raw.slice(2))));
+ return JSON.parse(b64urlDecode(raw));
+}
+/*SF-CODEC-END*/
+function validHttps(u){return /^https:\/\//i.test(String(u||""))}
+function trackEvent(kind,p){
+ try{
+  const url=(p&&p._agency&&p._agency.trackUrl)||agency().trackUrl;
+  if(!validHttps(url))return;
+  const body=JSON.stringify({event:kind,projectId:p&&p.id,business:p&&p.name,at:new Date().toISOString(),source:"siteforge-preview"});
+  if(navigator.sendBeacon&&navigator.sendBeacon(url,new Blob([body],{type:"text/plain"})))return;
+  fetch(url,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body}).catch(()=>{});
+ }catch(e){}
+}
+window.addEventListener("error",e=>{if(e.message)console.warn("SiteForge:",e.message)});
+window.addEventListener("offline",()=>toast("You are offline — drafts still work, links need internet to open"));
+window.addEventListener("online",()=>toast("Back online ✓"));
 function parseCSV(text){const rows=[];let row=[],cell="",q=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(q){if(c==='"'&&n==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}else if(c==='"')q=true;else if(c===","){row.push(cell.trim());cell=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&n==="\n")i++;row.push(cell.trim());cell="";if(row.some(x=>x!==""))rows.push(row);row=[]}else cell+=c}row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);return rows}
 function categoryFromText(t){t=String(t||"").toLowerCase();if(/dent|clinic|doctor|hospital|physio/.test(t))return"clinic";if(/cafe|coffee|restaurant|bakery|food|pizza/.test(t))return"cafe";if(/salon|barber|spa|beauty|hair/.test(t))return"salon";if(/coach|school|academy|tuition|institute|jee|neet/.test(t))return"coaching";if(/real estate|property|homes|realtor/.test(t))return"realestate";if(/saas|software|startup|app/.test(t))return"saas";return"gym"}
 function closeOverlay(){$("#overlay").innerHTML="";const d=$("#drawerBox");if(d)d.innerHTML=""}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeOverlay();const l=$("#navLinks");if(l)l.classList.remove("open")}});
 document.addEventListener("click",e=>{if(e.target.classList&&e.target.classList.contains("modal"))closeOverlay()});
-function initNav(){const b=$("#burger"),l=$("#navLinks");if(b)b.onclick=()=>{const o=l.classList.toggle("open");b.setAttribute("aria-expanded",o)};if(l)l.querySelectorAll("a").forEach(a=>a.onclick=()=>l.classList.remove("open"));const ct=$("#curToggle");if(ct){ct.textContent=currency()==="USD"?"$ USD":"₹ INR";ct.onclick=()=>{localStorage.setItem("sf-currency",currency()==="USD"?"INR":"USD");initNav();route()}}}
+function initNav(){const b=$("#burger"),l=$("#navLinks");if(b)b.onclick=()=>{const o=l.classList.toggle("open");b.setAttribute("aria-expanded",o)};if(l)l.querySelectorAll("a").forEach(a=>a.onclick=()=>l.classList.remove("open"));const ct=$("#curToggle");if(ct){ct.textContent=currency()==="USD"?"$ USD":"₹ INR";ct.onclick=()=>{localStorage.setItem("sf-currency",currency()==="USD"?"INR":"USD");window.__SF_TEST__={encodePitch,decodePitch,expandPitch,pitchPayload,pitchLink,parseCSV,localRefine,generateSite,makeProject,validHttps};
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+initNav();route()}}}
 
 
 /* ---------- Niche presets ---------- */
@@ -138,8 +207,8 @@ const SAMPLE_LEADS=[
 /* ---------- State ---------- */
 let DB;
 try{DB=JSON.parse(localStorage.getItem("siteforge-db")||"null")}catch(e){DB=null}
-if(!DB||!Array.isArray(DB.projects)){DB={projects:[],leads:SAMPLE_LEADS,orders:[],views:{},agency:{name:"",phone:"",email:"",paymentLink:"",city:""}};seedProjects()}
-DB.agency=Object.assign({name:"",phone:"",email:"",paymentLink:"",city:""},DB.agency||{});DB.leads=DB.leads||[];DB.orders=DB.orders||[];DB.views=DB.views||{};
+if(!DB||!Array.isArray(DB.projects)){DB={projects:[],leads:SAMPLE_LEADS,orders:[],views:{},agency:{name:"",phone:"",email:"",paymentLink:"",city:"",trackUrl:""}};seedProjects()}
+DB.agency=Object.assign({name:"",phone:"",email:"",paymentLink:"",city:"",trackUrl:""},DB.agency||{});DB.leads=DB.leads||[];DB.orders=DB.orders||[];DB.views=DB.views||{};
 function save(){try{localStorage.setItem("siteforge-db",JSON.stringify(DB))}catch(e){toast("Storage full — export your sites")}}
 function seedProjects(){
  [["Iron Paradise Gym","gym","Bold"],["Cafe Aroma","cafe","Minimal"],["Glow Studio Salon","salon","Luxury"]].forEach(([n,c,v],i)=>{
@@ -209,7 +278,9 @@ footer{border-top:1px solid ${line};padding:34px 0;color:${mut};font-size:14px}.
 <header class="hero"><div class="wrap"><span class="tag">${n.emoji} ${esc(n.label)}${p.city?" · "+esc(p.city):""}${p.rating?" · "+esc(p.rating)+"★":""}</span>
 <h1>${esc(headline)}</h1><p>${esc(n.sub)}</p>
 <a class="btn" href="${wa}">${esc(n.cta)}</a> <a class="btn ghost" href="#services">Explore services</a>
-<div class="stats">${stats}</div></div></header>
+<div class="stats">${stats}</div>
+  ${localStorage.getItem("sf-onboard-done")?"":`<div class="onboard" role="region" aria-label="Getting started"><b>🚀 First sale in 4 steps</b><ol><li>Open <b>Studio</b> → fill Agency Profile once (name, WhatsApp, city).</li><li>Forge a demo for a no-website business (or open the sample pitch below).</li><li>Copy the pitch link → send on WhatsApp from Outreach Hub.</li><li>They preview + 3 free edits → claim on WhatsApp → you deliver & get paid.</li></ol><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn small" id="samplePitchBtn">👀 Open sample pitch</button><button class="btn ghost small" id="copySamplePitch">🔗 Copy sample pitch</button><button class="btn ghost small" id="onboardDone">Got it ✓</button></div></div>`}
+  </div></header>
 <section class="strip"><div class="wrap stripin"><span>✓ Trusted locally</span><span>✓ Quick response</span><span>✓ Transparent pricing</span><span>✓ ${p.rating?esc(p.rating)+"★ rated":"Quality first"}</span></div></section>
 <section id="services"><div class="wrap"><p class="kicker">Services</p><h2>What we offer</h2><div class="grid3">${svcRich}</div></div></section>
 <section class="how"><div class="wrap"><p class="kicker">How it works</p><h2>Simple, from first message to done</h2><div class="grid3">
@@ -241,7 +312,7 @@ async function aiCall(prompt){
   return d.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"";
  }
  const base=(localStorage.getItem("sf-base")||sessionStorage.getItem("sf-base")||"https://api.openai.com/v1").replace(/\/$/,"");
- const r=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:localStorage.getItem("sf-model")||sessionStorage.getItem("sf-model")||"gpt-4o-mini",messages:[{role:"user",content:prompt}]})});
+ const r=await fetch(base+"/chat/completions",{method:"POST",signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined,headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:localStorage.getItem("sf-model")||sessionStorage.getItem("sf-model")||"gpt-4o-mini",messages:[{role:"user",content:prompt}]})});
  if(!r.ok)throw new Error("AI "+r.status);const d=await r.json();
  return d.choices?.[0]?.message?.content||"";
 }
@@ -315,8 +386,23 @@ function downloadZip(p){
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("ZIP downloaded ✓");
 }
 /* ---------- Pitch / outreach ---------- */
-function pitchPayload(p){const a=agency();return {v:1,cur:p.cur||currency(),id:p.id,name:p.name,niche:p.niche,vibe:p.vibe,city:p.city,phone:p.phone,address:p.address,rating:p.rating,reviews:p.reviews,review:p.review,headline:p.headline,color:p.color,services:p.services,pricing:p.pricing,customHtml:!!p.customHtml,html:p.customHtml?p.html:"",agency:{name:a.name,phone:a.phone,email:a.email,paymentLink:a.paymentLink,city:a.city}}}
-function pitchLink(p){return location.origin+location.pathname+"#/preview?d="+b64urlEncode(JSON.stringify(pitchPayload(p)))}
+function pitchPayload(p){
+ const a=agency();const o={v:2,c:p.cur||currency(),i:p.id,n:p.name};
+ const put=(k,v)=>{if(v!==undefined&&v!==null&&v!==""&&v!==false)o[k]=v};
+ put("k",p.niche!=="gym"?p.niche:"");put("b",p.vibe!=="Bold"?p.vibe:"");
+ put("y",p.city);put("p",p.phone);put("a",p.address);put("r",p.rating);put("w",p.reviews);
+ put("q",p.review);put("h",p.headline);put("o",p.color);put("s",p.services);put("g",p.pricing?1:0);
+ if(p.customHtml&&p.html){o.x=1;o.m=p.html.replace(/>\s+</g,"><").trim()}
+ const ag={};const aput=(k,v)=>{if(v)ag[k]=v};
+ aput("n",a.name);aput("p",a.phone);aput("e",a.email);aput("l",a.paymentLink);aput("y",a.city);aput("t",validHttps(a.trackUrl)?a.trackUrl:"");
+ if(Object.keys(ag).length)o.A=ag;
+ return o;
+}
+function expandPitch(d){
+ if(d&&d.v===2){const A=d.A||{};return{id:d.i,name:d.n,niche:d.k||"gym",vibe:d.b||"Bold",city:d.y||"",phone:d.p||"",address:d.a||"",rating:d.r||"",reviews:d.w||"",review:d.q||"",headline:d.h||"",color:d.o||"",services:d.s||"",pricing:!!d.g,customHtml:!!d.x,html:d.m||"",cur:d.c||"INR",agency:{name:A.n||"",phone:A.p||"",email:A.e||"",paymentLink:A.l||"",city:A.y||"",trackUrl:A.t||""}}}
+ return d;
+}
+function pitchLink(p){return location.origin+location.pathname+"#/preview?d="+encodePitch(pitchPayload(p))}
 function waPitch(p){const a=agency(),who=a.name||"your web developer",from=a.city?" from "+a.city:"",sign=a.name?" — "+a.name:"",contact=a.phone?", "+a.phone:"";
  return "Hello "+p.name+" team 👋 I'm "+who+", a web developer"+from+". I noticed you have great reviews but no website, so I built a free demo website for you — have a look: "+pitchLink(p)+"\n\nIf you like it, I'll make it live with your real photos & pricing: "+priceSet().pitch+". No advance needed to see it."+sign+contact}
 function emailPitch(p){const a=agency(),who=a.name||"Your web developer",from=a.city?", a web developer based in "+a.city:", a web developer";
@@ -338,7 +424,7 @@ function TIERS(){const pr=priceSet(),usd=currency()==="USD";return [
 ]}
 function openCheckout(p,onDone){
  const tiers=TIERS();let tier=tiers[0],demo=true;
- $("#overlay").innerHTML=`<div class="modal"><div class="box rise">
+ $("#overlay").innerHTML=`<div class="modal"><div class="box rise" role="dialog" aria-modal="true">
  <h2 style="margin:0 0 4px">Owner checkout (test unlock)</h2>
  <p style="color:var(--mut);margin:0 0 8px">Built for <b style="color:#fff">${esc(p.name)}</b>. Unlock removes the watermark and pitch bar.</p>
  ${tiers.map((t,i)=>`<div class="tier ${i===0?"on":""}" data-tier="${t.id}"><b>${t.name}</b> — ${t.price}<div style="color:var(--mut);font-size:13px;margin-top:3px">${t.desc}</div></div>`).join("")}
@@ -373,12 +459,12 @@ window.SF={
  copyPitch(id){const p=DB.projects.find(x=>x.id===id);if(p)copyText(pitchLink(p),"Pitch link copied ✓")},
  del(id){if(confirm("Delete this project?")){DB.projects=DB.projects.filter(x=>x.id!==id);save();route()}},
  buy(id){const p=DB.projects.find(x=>x.id===id);if(p)openCheckout(p,()=>route())},
- claim(){const p=window.__previewProject;if(p)openClientClaim(p)}
+ claim(){const p=window.__previewProject;if(p){trackEvent("claim_click",p);openClientClaim(p)}}
 };
 function openClientClaim(p){
  const a=p._agency||agency(),pr=priceSet(p._cur),payLink=/^https?:\/\//i.test(a.paymentLink||"")?a.paymentLink:"";
  const wa=a.phone?"https://wa.me/"+String(a.phone).replace(/\D/g,"")+"?text="+encodeURIComponent("Hello, I saw the website preview for "+p.name+" and I want to claim it ("+pr.pitch+"). Please share payment details."):"";
- $("#overlay").innerHTML=`<div class="modal"><div class="box rise">
+ $("#overlay").innerHTML=`<div class="modal"><div class="box rise" role="dialog" aria-modal="true">
  <h2 style="margin:0 0 6px">Claim this website</h2>
  <p style="color:var(--mut);line-height:1.65">Built for <b style="color:#fff">${esc(p.name)}</b>.<br>Price: <b style="color:#fff">${pr.pitch}</b><br>Message us to confirm — payment is arranged directly with ${esc(a.name||"the agency")}, then your site goes live on your domain with your real photos & pricing. No payment is taken on this preview page.</p>
  <div style="display:grid;gap:10px;margin-top:16px">
@@ -397,7 +483,7 @@ function viewLanding(){
   <span class="pill">⚒️ Agency Pitch Mode — sell sites before you build them</span>
   <h1 class="big">Generate. Pitch. <span class="grad">Sell websites.</span></h1>
   <p class="sub">Describe any local business, forge a custom website in 30 seconds, send the pitch link on WhatsApp, and let them unlock it. You keep the sale.</p>
-  <form class="promptbar" id="heroForm"><input id="heroPrompt" placeholder="Describe the business you want a website for… e.g. Endurance Gym, Bikaner" autocomplete="off">
+  <form class="promptbar" id="heroForm"><label class="sr" for="heroPrompt">Describe the business</label><input id="heroPrompt" aria-label="Describe the business" placeholder="Describe the business you want a website for… e.g. Endurance Gym, Bikaner" autocomplete="off">
   <button class="btn" type="submit">Forge it →</button></form>
   <div class="chips">${Object.entries(NICHES).map(([k,n])=>`<button class="chip" data-niche="${k}">${n.emoji} ${n.label}</button>`).join("")}</div>
   <div class="stats">
@@ -425,6 +511,10 @@ function viewLanding(){
  <footer><div class="wrap">SiteForge AI · Generate → Pitch → Sell · BYOK AI (your Gemini/OpenAI key stays in your browser) · Demo checkout until Stripe/Razorpay keys are added.</div></footer>`;
  $("#heroForm").onsubmit=e=>{e.preventDefault();sessionStorage.setItem("sf-prompt",$("#heroPrompt").value);location.hash="#/studio"};
  $$("[data-niche]").forEach(b=>b.onclick=()=>{sessionStorage.setItem("sf-niche",b.dataset.niche);location.hash="#/studio"});
+ const sampleP=()=>DB.projects.find(x=>x.id.includes("endurance"))||DB.projects[0];
+ const sp=$("#samplePitchBtn");if(sp)sp.onclick=()=>window.open(pitchLink(sampleP()),"_blank","noopener");
+ const cp=$("#copySamplePitch");if(cp)cp.onclick=()=>copyText(pitchLink(sampleP()),"Sample pitch link copied ✓ — send it to yourself to test");
+ const od=$("#onboardDone");if(od)od.onclick=()=>{localStorage.setItem("sf-onboard-done","1");viewLanding()};
  $$("[data-open]").forEach(c=>c.onclick=()=>{sessionStorage.setItem("sf-open",c.dataset.open);location.hash="#/studio"});
 }
 let studio={project:null,viewport:"desktop",chat:[]};
@@ -461,7 +551,10 @@ function viewStudio(){
    <div><label class="f">City</label><input class="inp" id="ag-city" value="${esc(agency().city)}" placeholder="Bikaner"></div></div>
    <label class="f">Email</label><input class="inp" id="ag-email" value="${esc(agency().email)}" placeholder="you@example.com">
    <label class="f">Payment link (Razorpay/Stripe, optional)</label><input class="inp" id="ag-pay" value="${esc(agency().paymentLink)}" placeholder="https://…">
+   <label class="f">View-tracking webhook (optional, your own HTTPS endpoint)</label><input class="inp" id="ag-track" value="${esc(agency().trackUrl||"")}" placeholder="https://your-counter.example/hook">
+   <p class="hint">Optional: preview opens/edits/claim clicks POST {event, projectId, business, at} to your endpoint (e.g. a free Pipedream/Formspree/Cloudflare Worker URL you own). No secret key is shipped — use a public, rate-limited endpoint and treat events as hints, not proof of payment.</p>
    <button class="btn ghost small" id="agSave" style="margin-top:12px">Save agency profile</button>
+   <button class="btn ghost small" id="agTrackTest" style="margin-top:12px">Send test view event</button>
    <p class="hint">Stored only in your browser — never hardcoded in the public source.</p></details>
   <details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">🔑 AI key (BYOK, optional)</summary>
    <label class="f">Provider</label><select class="inp" id="ai-provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI-compatible</option></select>
@@ -493,7 +586,8 @@ function viewStudio(){
  $("#ai-provider").value=aiProvider();
  $$("[data-vp]").forEach(b=>b.onclick=()=>{readForm();persistAI();studio.viewport=b.dataset.vp;$$("[data-vp]").forEach(x=>x.classList.toggle("on",x===b));const fw=$("#frameWrap");fw.className="framewrap "+(studio.viewport==="desktop"?"":studio.viewport)});
  $("#newSiteBtn").onclick=()=>{readForm();save();studio.project=makeProject({name:"New Business",niche:"gym",vibe:"Bold"});DB.projects.unshift(studio.project);studio.chat=[];studio.chatProjectId=studio.project.id;save();viewStudio();toast("Fresh site started ✨")};
- $("#agSave").onclick=()=>{DB.agency={name:$("#ag-name").value.trim(),phone:$("#ag-phone").value.trim(),city:$("#ag-city").value.trim(),email:$("#ag-email").value.trim(),paymentLink:$("#ag-pay").value.trim()};readForm();p.cur=currency();save();const el=$("#pvLink");if(el)el.href=pitchLink(p);toast("Agency profile saved ✓")};
+ $("#agSave").onclick=()=>{const _tu=$("#ag-track").value.trim();if(_tu&&!validHttps(_tu)){toast("Tracking webhook must start with https://");return}DB.agency={name:$("#ag-name").value.trim(),phone:$("#ag-phone").value.trim(),city:$("#ag-city").value.trim(),email:$("#ag-email").value.trim(),paymentLink:$("#ag-pay").value.trim(),trackUrl:_tu};readForm();p.cur=currency();save();const el=$("#pvLink");if(el)el.href=pitchLink(p);toast("Agency profile saved ✓")};
+ $("#agTrackTest").onclick=()=>{const u=$("#ag-track").value.trim();if(!validHttps(u))return toast("Add an https:// tracking webhook first");DB.agency.trackUrl=u;save();trackEvent("test",p);toast("Test event sent to your endpoint ✓")};
  $("#refreshBtn").onclick=()=>{frame.srcdoc=p.html;toast("Preview refreshed")};
  function readForm(){
   Object.assign(p,{name:$("#f-name").value.trim()||"My Business",niche:$("#f-niche").value,vibe:$("#f-vibe").value,
@@ -674,7 +768,7 @@ function viewDashboard(){
 function viewPreview(arg){
  let p=null;
  if(arg&&arg.startsWith("?d=")){
-  try{const d=JSON.parse(b64urlDecode(decodeURIComponent(arg.slice(3))));
+  try{const d=expandPitch(decodePitch(arg.slice(3)));
    p=makeProject({name:d.name||"Business",niche:NICHES[d.niche]?d.niche:categoryFromText(d.niche+" "+d.name),vibe:d.vibe,city:d.city,phone:d.phone,address:d.address,rating:d.rating,reviews:d.reviews,review:d.review,headline:d.headline,color:d.color,services:d.services,pricing:d.pricing,customHtml:d.customHtml});
    p.id=d.id||p.id;p.cur=d.cur||"INR";p._cur=p.cur;if(d.customHtml&&d.html)p.html=d.html;else p.html=generateSite(p);p.paid=false;p.editsUsed=0;p._agency=d.agency||{};
    const local=DB.projects.find(x=>x.id===p.id);
@@ -685,7 +779,7 @@ function viewPreview(arg){
   if(p){DB.views[p.id]=(DB.views[p.id]||0)+1;if(!p.paid&&p.status==="Pitched")p.status="Viewed";const lead=DB.leads.find(l=>l.id===p.leadId);if(lead&&lead.status==="Pitched")lead.status="Viewed";save();p._agency=agency();p._cur=p.cur||currency()}
  }
  if(!p){$("#app").innerHTML='<div class="wrap" style="padding:70px 20px"><div class="empty">This preview link looks broken or incomplete.<br><br><a class="btn" href="#/studio">Forge a site</a></div></div>';return}
- window.__previewProject=p;
+ window.__previewProject=p;trackEvent("view",p);
  document.title=p.name+" — custom website preview";
  $("#app").innerHTML=`
  <div style="position:relative;height:100vh">
@@ -702,25 +796,33 @@ function viewPreview(arg){
  if(eb)eb.onclick=()=>{
   $("#drawerBox").innerHTML=`<div class="drawer rise"><h3 style="margin-top:0">✨ Customize with AI</h3>
   <p style="color:var(--mut);font-size:14px;line-height:1.6">Tell me what to change — “dark blue theme”, “add pricing”, “headline: …”. ${Math.max(0,3-p.editsUsed)} free edits left.</p>
-  <div class="chat" id="pvChat"></div>
+  <div class="suggest" aria-label="Suggested edits">${["Make it darker","Add pricing","Purple theme","Luxury look","headline: Book today, start tomorrow"].map(x=>`<button type="button" class="chip" data-suggest="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+  <div class="chat" id="pvChat" aria-live="polite"></div>
+  <button class="btn ghost small" id="pvUndo" style="margin-top:12px" disabled>↩ Undo last edit</button>
   <form class="row" id="pvForm" style="margin-top:14px"><input class="inp" id="pvIn" placeholder="Change the theme to dark blue…" autocomplete="off"><button class="btn" style="flex:0 0 auto">Edit</button></form>
   <button class="btn ghost" id="pvClose" style="margin-top:16px;width:100%;justify-content:center">Close</button></div>`;
   $("#pvClose").onclick=()=>$("#drawerBox").innerHTML="";
+  let undoStack=[];
+  $$("[data-suggest]").forEach(b=>b.onclick=()=>{$("#pvIn").value=b.dataset.suggest;$("#pvForm").requestSubmit()});
+  $("#pvUndo").onclick=()=>{const prev=undoStack.pop();if(!prev)return;Object.assign(p,prev);p.editsUsed=Math.max(0,p.editsUsed-1);$("#pvFrame").srcdoc=p.html;$("#pvUndo").disabled=!undoStack.length;const b=$("#editBtn");if(b)b.textContent="✨ Customize with AI ("+Math.max(0,3-p.editsUsed)+" free edits)";toast("Edit undone ↩")};
   $("#pvForm").onsubmit=async e=>{
    e.preventDefault();const cmd=$("#pvIn").value.trim();if(!cmd)return;
    if(p.editsUsed>=3){toast("Free edits used — claim the site to keep editing 🔒");return}
+   const submitBtn=$("#pvForm button");submitBtn.disabled=true;
    $("#pvIn").value="";const chat=$("#pvChat");
    chat.innerHTML+=`<div class="msg me">${esc(cmd)}</div><div class="msg ai"><span class="spin"></span> Editing…</div>`;
+   const before={html:p.html,customHtml:p.customHtml,color:p.color,headline:p.headline,pricing:p.pricing,vibe:p.vibe};
    let reply;
    try{
-    if(aiKey()){p.html=await aiRefine(p,cmd);p.customHtml=true;reply="Done ✨"}
-    else{const d=localRefine(p,cmd);reply=d?("Done: "+d+" ✨"):"Try: darker, light, luxury, add pricing, a colour, or “headline: …”"}
-   }catch(err){const d=localRefine(p,cmd);reply=d?("Done: "+d+" ✨"):"Couldn't apply that — try a colour or “add pricing”."}
-   if(reply.startsWith("Done"))p.editsUsed++;
+    /* Client edits are local-only by design: an owner's API key is never shipped to clients. */
+    const d=localRefine(p,cmd);reply=d?("Done: "+d+" ✨"):"Try: darker, light, luxury, playful, add pricing, a colour (red/blue/purple/gold…), urgent, or “headline: …”";
+   }catch(err){reply="Couldn't apply that — try a colour or “add pricing”."}
+   if(reply.startsWith("Done")){p.editsUsed++;undoStack.push(before);$("#pvUndo").disabled=false;trackEvent("edit",p)}
    const local=DB.projects.find(x=>x.id===p.id);if(local&&local!==p){Object.assign(local,{html:p.html,customHtml:p.customHtml,editsUsed:p.editsUsed,color:p.color,headline:p.headline,pricing:p.pricing,vibe:p.vibe});save()}
    $("#pvFrame").srcdoc=p.html;
    chat.lastElementChild.textContent=reply+" ("+Math.max(0,3-p.editsUsed)+" free edits left)";
    const b=$("#editBtn");if(b)b.textContent="✨ Customize with AI ("+Math.max(0,3-p.editsUsed)+" free edits)";
+   submitBtn.disabled=false;$("#pvIn").focus();
   };
  };
 }
