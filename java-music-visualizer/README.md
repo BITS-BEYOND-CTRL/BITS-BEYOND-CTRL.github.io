@@ -1,12 +1,14 @@
 # Java Music Visualizer ♪
 
+[![Java Music Visualizer CI](https://github.com/BITS-BEYOND-CTRL/BITS-BEYOND-CTRL.github.io/actions/workflows/java-music-visualizer.yml/badge.svg?branch=main)](https://github.com/BITS-BEYOND-CTRL/BITS-BEYOND-CTRL.github.io/actions/workflows/java-music-visualizer.yml)
+
 A desktop music visualizer written in **pure Java (17+)** — Swing UI, Java Sound
 playback, and a hand-rolled FFT. **Zero dependencies, no build tool needed.**
 
-![Java Music Visualizer](docs/screenshot.svg)
+![Java Music Visualizer demo — Bars morphing into Orbit](docs/demo.gif)
 
-> Animated demo: `java -jar java-music-visualizer.jar --demo-gif docs/demo.gif`
-> renders a compact looping GIF (Bars → Orbit) you can embed anywhere.
+*Animated demo (Bars → Orbit), regenerated any time with
+`java -jar java-music-visualizer.jar --demo-gif docs/demo.gif`.*
 
 ## Run it
 
@@ -41,7 +43,7 @@ so the bars dance immediately.
 - **Keyboard** — `Space` pause · `M` mode · `T` theme · `F` fullscreen · `L` loop
 - **Smooth pause** — bars and peak caps decay to zero instead of freezing
 - **Headless rendering** — `--screenshot out.png`, `--demo-gif out.gif`,
-  `--self-test` (FFT/synth checks, used in CI-style verification)
+  `--self-test` (FFT/synth checks, run in CI on every push)
 
 ## How it works
 
@@ -87,9 +89,10 @@ java -jar java-music-visualizer.jar --self-test
 Checks FFT peak detection (440 Hz sine), silence handling, band mapping,
 synth bounds/energy, mono/stereo line formats, progress-time formatting,
 loop toggle, mic format, cached-FFT consistency, pause decay, and the
-drag-and-drop file filter. A ready-to-use CI workflow
-(`.github/workflows/java-music-visualizer.yml` in this folder) runs the
-same check on every push once copied to the repository root.
+drag-and-drop file filter. CI runs the same check on every push that
+touches this project: the workflow lives at the repository root,
+[`.github/workflows/java-music-visualizer.yml`](https://github.com/BITS-BEYOND-CTRL/BITS-BEYOND-CTRL.github.io/blob/main/.github/workflows/java-music-visualizer.yml)
+(build + `--self-test` on Temurin JDK 21).
 
 ## Notes
 
