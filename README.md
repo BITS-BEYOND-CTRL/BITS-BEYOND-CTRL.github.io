@@ -13,14 +13,18 @@ Live: https://bits-beyond-ctrl.github.io/
 Also live from this repo:
 
 - **[AI Website Seller](https://bits-beyond-ctrl.github.io/ai-website-seller/)** — the first version of the website-selling tool; SiteForge AI is its successor.
-- **[Java Music Visualizer](java-music-visualizer/)** — pure-Java desktop music visualizer: hand-rolled FFT, Swing bars/wave/orbit modes, procedural demo track, zero dependencies. Source + README in [`java-music-visualizer/`](java-music-visualizer/).
+- **[Java Music Visualizer](java-music-visualizer/)** — pure-Java desktop music visualizer: hand-rolled FFT, Swing bars/wave/orbit modes, procedural demo track, zero dependencies.
+- **[Java File Organizer](java-file-organizer/)** — preview-first folder tidying with custom rules, duplicate-safe moves and one-click undo. GUI + CLI, zero dependencies.
+- **[C++ Ray Tracer](cpp-ray-tracer/)** — Crimson path tracer from scratch: diffuse/metal/glass materials, antialiasing, gamma correction, PPM output. Pure C++17, zero dependencies.
+- **[C++ Snake Game](cpp-snake-game/)** — Emerald terminal Snake: WASD/arrows, speed levels, walls/wrap modes, persistent high score. Pure C++17, zero dependencies.
+- **[C++ Particle Simulator](cpp-particle-simulator/)** — Nebula particle physics: gravity, emitters, trails, fountain/fireworks/galaxy presets, deterministic rendering. Pure C++17, zero dependencies.
 
 ## Project count
 
-14 projects shipped, counted the same way as before: this portfolio plus the 10 other projects from 24 Dec 2026 (JEE Revision Tracker, JEE Formula & PYQ Vault, JEE Study Mobile App, JEE Study API, AI Finance Intelligence, AI Gym Coach, Freelance Client CRM, ML Price Predictor, AI Resume Builder, Faceless YouTube Engine), plus SiteForge AI and AI Website Seller, plus the Java Music Visualizer desktop app. Generated demo sites made *with* SiteForge are not counted as separate projects.
+18 projects shipped, counted the same way as before: this portfolio plus the 10 other projects from 24 Dec 2026 (JEE Revision Tracker, JEE Formula & PYQ Vault, JEE Study Mobile App, JEE Study API, AI Finance Intelligence, AI Gym Coach, Freelance Client CRM, ML Price Predictor, AI Resume Builder, Faceless YouTube Engine), plus SiteForge AI and AI Website Seller, plus the Java Music Visualizer and Java File Organizer desktop apps, plus the three C++ projects (Ray Tracer, Snake Game, Particle Simulator). Generated demo sites made *with* SiteForge are not counted as separate projects.
 
 ## APEX standard
-Part of Nilesh Bugalia's 13-project portfolio. Built in public, versioned, documented, and continuously upgraded.
+Part of Nilesh Bugalia's 18-project portfolio. Built in public, versioned, documented, and continuously upgraded.
 
 ## AI API key policy (BYOK)
 

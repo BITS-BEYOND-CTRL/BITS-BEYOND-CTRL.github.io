@@ -1,0 +1,5 @@
+particle-sim
+particle-sim.exe
+out/
+build/
+*.ppm

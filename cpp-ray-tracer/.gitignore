@@ -1,0 +1,5 @@
+/raytracer
+/raytracer.exe
+*.ppm
+!examples/crimson-sample.ppm
+/build/

@@ -1,0 +1,30 @@
+name: C++ Ray Tracer
+
+on:
+  push:
+    paths:
+      - "cpp-ray-tracer/**"
+  pull_request:
+    paths:
+      - "cpp-ray-tracer/**"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cpp-ray-tracer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show compiler version
+        run: g++ --version
+
+      - name: Build
+        run: bash build.sh
+
+      - name: Self-test
+        run: ./raytracer --self-test
+
+      - name: Smoke render
+        run: ./raytracer --width 160 --samples 4 --output smoke.ppm && head -3 smoke.ppm

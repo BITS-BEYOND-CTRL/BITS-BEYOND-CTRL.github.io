@@ -1,0 +1,7 @@
+snake
+snake.exe
+*.o
+*.obj
+build/
+snake_highscore.txt
+snake_selftest_highscore.tmp
