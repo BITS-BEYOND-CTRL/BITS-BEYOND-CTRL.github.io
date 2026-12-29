@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="460" viewBox="0 0 820 460">
+  <rect width="820" height="460" fill="#122026"/>
+  <rect width="820" height="64" fill="#009688"/>
+  <text x="32" y="42" font-family="sans-serif" font-size="28" font-weight="bold" fill="white">Java File Organizer</text>
+  <text x="32" y="104" font-family="monospace" font-size="18" fill="#80cbc4">preview ~/Downloads — nothing moved yet</text>
+  <g font-family="monospace" font-size="20" fill="#e0f2f1">
+    <text x="48" y="160">photo.jpg        →  Images/</text>
+    <text x="48" y="200">jee-notes.pdf    →  Documents/</text>
+    <text x="48" y="240">song.mp3         →  Audio/</text>
+    <text x="48" y="280">movie.mp4        →  Video/</text>
+    <text x="48" y="320">backup.zip       →  Archives/</text>
+    <text x="48" y="360">Main.java        →  Code/</text>
+  </g>
+  <rect x="32" y="392" width="180" height="40" rx="8" fill="#009688"/>
+  <text x="62" y="419" font-family="sans-serif" font-size="18" fill="white">Organize</text>
+  <rect x="232" y="392" width="120" height="40" rx="8" fill="#37474f"/>
+  <text x="272" y="419" font-family="sans-serif" font-size="18" fill="white">Undo</text>
+</svg>
