@@ -91,6 +91,9 @@ public:
     // few turns are buffered so fast double-taps around a corner still work
     // without ever letting the snake fold back into its own neck.
     void setDirection(Direction next) {
+        // Ignore turns while paused or finished: buffering them would fire
+        // stale turns the moment the game resumes.
+        if (paused_ || over()) return;
         const Direction reference = pending_.empty() ? direction_ : pending_.back();
         if (next == reference) return;
         if (snake_.size() > 1 && isOpposite(next, reference)) return;
@@ -162,8 +165,11 @@ public:
         return true;
     }
 
-    void togglePause() { paused_ = !paused_; }
-    void setPaused(bool paused) { paused_ = paused; }
+    void togglePause() { setPaused(!paused_); }
+    void setPaused(bool paused) {
+        paused_ = paused;
+        if (paused_) pending_.clear();  // drop turns queued before pausing
+    }
     void setMode(Mode mode) { config_.mode = mode; }
     void setSpeedLevel(int level) { config_.speedLevel = std::clamp(level, 1, 5); }
 

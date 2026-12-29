@@ -159,13 +159,59 @@ Key pollKey(int timeoutMs) {
     }
 
     const unsigned char first = static_cast<unsigned char>(buffer[0]);
-    if (first == 27) {  // Esc alone, or an arrow-key escape sequence
-        if (buffer.size() == 1 && waitReadable(15)) {
+    if (first == 27) {  // Esc alone, or an escape sequence (arrows, F-keys…)
+        auto readMore = [&]() {
+            if (!waitReadable(15)) return false;
             char chunk[64];
             const ssize_t n = read(STDIN_FILENO, chunk, sizeof(chunk));
-            if (n > 0) buffer.append(chunk, static_cast<std::size_t>(n));
+            if (n <= 0) return false;
+            buffer.append(chunk, static_cast<std::size_t>(n));
+            return true;
+        };
+        if (buffer.size() == 1) readMore();
+        if (buffer.size() == 1) {  // nothing followed: bare Esc quits
+            buffer.clear();
+            return Key::Quit;
         }
-        if (buffer.size() >= 3 && (buffer[1] == '[' || buffer[1] == 'O')) {
+        if (buffer[1] == '[') {  // CSI: ESC [ params/intermediates final
+            // Consume the WHOLE sequence (e.g. Delete = ESC[3~, F5 = ESC[15~)
+            // so trailing bytes never leak into the input as game keys.
+            for (;;) {
+                std::size_t i = 2;
+                while (i < buffer.size() &&
+                       static_cast<unsigned char>(buffer[i]) >= 0x20 &&
+                       static_cast<unsigned char>(buffer[i]) <= 0x3F) {
+                    ++i;  // parameter (0x30-0x3F) / intermediate (0x20-0x2F) bytes
+                }
+                if (i < buffer.size() &&
+                    static_cast<unsigned char>(buffer[i]) >= 0x40 &&
+                    static_cast<unsigned char>(buffer[i]) <= 0x7E) {
+                    const char finalByte = buffer[i];
+                    buffer.erase(0, i + 1);
+                    switch (finalByte) {  // plain and modified arrows alike
+                        case 'A': return Key::Up;
+                        case 'B': return Key::Down;
+                        case 'C': return Key::Right;
+                        case 'D': return Key::Left;
+                        default: return Key::Other;
+                    }
+                }
+                if (i < buffer.size()) {  // malformed byte: drop sequence so far
+                    buffer.erase(0, i);
+                    return Key::Other;
+                }
+                if (!readMore()) {  // truncated sequence: drop it, don't quit
+                    buffer.clear();
+                    return Key::Other;
+                }
+            }
+        }
+        if (buffer[1] == 'O') {  // SS3: ESC O final (arrows / F1-F4)
+            if (buffer.size() < 3) readMore();
+            if (buffer.size() < 3) {
+                buffer.clear();
+                return Key::Other;
+            }
             const char code = buffer[2];
             buffer.erase(0, 3);
             switch (code) {
@@ -176,8 +222,10 @@ Key pollKey(int timeoutMs) {
                 default: return Key::Other;
             }
         }
-        buffer.erase(0, 1);
-        return Key::Quit;  // bare Esc
+        // Any other ESC-prefixed input (Alt+key, unknown sequence): ignore
+        // it instead of quitting — only a bare Esc quits.
+        buffer.erase(0, 2);
+        return Key::Other;
     }
 
     buffer.erase(0, 1);
@@ -250,6 +298,8 @@ void render(const Game& game, int highScore, bool newRecord) {
 
     if (game.won()) {
         frame += std::string(kGold) + "  🏆 You filled the whole board — you win!" +
+                 kReset + kText + "  Final score " + std::to_string(game.score()) +
+                 (newRecord ? std::string(kGold) + "  ★ New high score!" + kReset : "") +
                  kReset + "\033[K\n";
     } else if (!game.alive()) {
         frame += std::string(kFood) + "  💀 Game over!" + kReset + kText +
@@ -330,6 +380,12 @@ int main(int argc, char** argv) {
         };
 
         std::string value;
+        if ((arg == "--speed" || arg == "--width" || arg == "--height" ||
+             arg == "--highscore") && i + 1 >= argc) {
+            std::fprintf(stderr, "Missing value for %s\n\n", arg.c_str());
+            printUsage(argv[0]);
+            return 2;
+        }
         if (arg == "--help" || arg == "-h") {
             printUsage(argv[0]);
             return 0;

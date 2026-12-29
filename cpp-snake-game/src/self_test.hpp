@@ -199,8 +199,25 @@ inline int run() {
         CHECK(r, g.paused(), "togglePause pauses");
         CHECK(r, g.step() == StepResult::Paused, "step while paused reports Paused");
         CHECK(r, g.head() == before, "snake does not move while paused");
+        // Turns pressed while paused must not buffer and fire on resume.
+        g.setDirection(Direction::Up);
+        g.setDirection(Direction::Left);
         g.togglePause();
         CHECK(r, g.step() == StepResult::Moved, "unpausing resumes movement");
+        CHECK(r, g.direction() == Direction::Right,
+              "direction inputs while paused are ignored, not buffered");
+        g.step();
+        CHECK(r, g.direction() == Direction::Right,
+              "no stale buffered turn fires after unpausing");
+
+        // Same once the game is over.
+        Game over(smallConfig(Mode::Walls));
+        over.debugSetSnake({{11, 5}, {10, 5}, {9, 5}}, Direction::Right);
+        over.debugSetFood({0, 0});
+        over.step();  // dies on the wall
+        over.setDirection(Direction::Up);
+        CHECK(r, over.direction() == Direction::Right,
+              "direction inputs after game over are ignored");
     }
 
     // --- Speed levels ------------------------------------------------------------------

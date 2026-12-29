@@ -1,5 +1,7 @@
 # 🐍 Emerald Snake
 
+[![C++ Snake Game](https://github.com/BITS-BEYOND-CTRL/BITS-BEYOND-CTRL.github.io/actions/workflows/cpp-snake-game.yml/badge.svg?branch=main)](https://github.com/BITS-BEYOND-CTRL/BITS-BEYOND-CTRL.github.io/actions/workflows/cpp-snake-game.yml)
+
 A classic Snake game for the terminal, written in **pure C++17 with zero
 dependencies** — no game engine, no ncurses, nothing to install beyond a C++
 compiler. It renders with ANSI colours in an emerald theme and runs on
@@ -20,7 +22,7 @@ Linux, macOS, and Windows.
 - **Two modes** — *Walls* (the border is deadly) and *Wrap* (you re-enter on
   the far side), toggleable live with `M`
 - **Pause** with `P` or Space, **restart** with `R`, **quit** with `Q`/`Esc`
-- Adjustable board size, and a built-in `--self-test` suite (58 assertions)
+- Adjustable board size, and a built-in `--self-test` suite (61 assertions)
   covering movement, growth, collisions, wrap, food spawning and more
 
 ## Build & run
@@ -84,7 +86,7 @@ anywhere (that's what CI runs).
 # Emerald Snake self-test
 #   ok   starts three segments long
 #   ...
-# PASS: 58 passed, 0 failed
+# PASS: 61 passed, 0 failed
 ```
 
 The suite uses real checks (not `assert`, so it still runs in optimised
