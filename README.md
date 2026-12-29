@@ -18,13 +18,14 @@ Also live from this repo:
 - **[C++ Ray Tracer](cpp-ray-tracer/)** — Crimson path tracer from scratch: diffuse/metal/glass materials, antialiasing, gamma correction, PPM output. Pure C++17, zero dependencies.
 - **[C++ Snake Game](cpp-snake-game/)** — Emerald terminal Snake: WASD/arrows, speed levels, walls/wrap modes, persistent high score. Pure C++17, zero dependencies.
 - **[C++ Particle Simulator](cpp-particle-simulator/)** — Nebula particle physics: gravity, emitters, trails, fountain/fireworks/galaxy presets, deterministic rendering. Pure C++17, zero dependencies.
+- **[Python AI Chatbot](python-ai-chatbot/)** — Solar terminal chatbot, bring your own key: any OpenAI-compatible API or a local Ollama/LM Studio server, slash commands, saved chats, offline demo mode. Pure Python, zero dependencies.
 
 ## Project count
 
-18 projects shipped, counted the same way as before: this portfolio plus the 10 other projects from 24 Dec 2026 (JEE Revision Tracker, JEE Formula & PYQ Vault, JEE Study Mobile App, JEE Study API, AI Finance Intelligence, AI Gym Coach, Freelance Client CRM, ML Price Predictor, AI Resume Builder, Faceless YouTube Engine), plus SiteForge AI and AI Website Seller, plus the Java Music Visualizer and Java File Organizer desktop apps, plus the three C++ projects (Ray Tracer, Snake Game, Particle Simulator). Generated demo sites made *with* SiteForge are not counted as separate projects.
+19 projects shipped, counted the same way as before: this portfolio plus the 10 other projects from 24 Dec 2026 (JEE Revision Tracker, JEE Formula & PYQ Vault, JEE Study Mobile App, JEE Study API, AI Finance Intelligence, AI Gym Coach, Freelance Client CRM, ML Price Predictor, AI Resume Builder, Faceless YouTube Engine), plus SiteForge AI and AI Website Seller, plus the Java Music Visualizer and Java File Organizer desktop apps, plus the three C++ projects (Ray Tracer, Snake Game, Particle Simulator), plus the Python AI Chatbot. Generated demo sites made *with* SiteForge are not counted as separate projects.
 
 ## APEX standard
-Part of Nilesh Bugalia's 18-project portfolio. Built in public, versioned, documented, and continuously upgraded.
+Part of Nilesh Bugalia's 19-project portfolio. Built in public, versioned, documented, and continuously upgraded.
 
 ## AI API key policy (BYOK)
 
