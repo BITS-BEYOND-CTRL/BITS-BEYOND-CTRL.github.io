@@ -19,5 +19,5 @@ jobs:
       - name: Build and self-test
         working-directory: java-music-visualizer
         run: |
-          ./build.sh
+          bash build.sh
           java -jar java-music-visualizer.jar --self-test
