@@ -107,7 +107,8 @@ async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(
 function nicheOf(x){return NICHES[x&&x.niche]||NICHES.gym}
 function agency(){DB.agency=Object.assign({name:"",phone:"",email:"",paymentLink:"",city:""},DB.agency||{});return DB.agency}
 function currency(){return localStorage.getItem("sf-currency")||"INR"}
-function priceSet(){return currency()==="USD"?{unlock:"$29",unlockSub:" one-time",done:"$59",doneSub:" + $6/mo",agency:"$79",agencySub:"/mo",sale:"$59",saleSub:"per local sale + $6/mo",pitch:"$59 one-time + $6/month maintenance"}:{unlock:"₹2,499",unlockSub:" one-time",done:"₹5,000",doneSub:" + ₹499/mo",agency:"₹6,499",agencySub:"/mo",sale:"₹5,000",saleSub:"per local sale + ₹499/mo",pitch:"₹5,000 one-time + ₹499/month maintenance"}}
+function priceSet(cur){return (cur||currency())==="USD"?{unlock:"$29",unlockSub:" one-time",done:"$59",doneSub:" + $6/mo",agency:"$79",agencySub:"/mo",sale:"$59",saleSub:"per local sale + $6/mo",pitch:"$59 one-time + $6/month maintenance"}:{unlock:"₹2,499",unlockSub:" one-time",done:"₹5,000",doneSub:" + ₹499/mo",agency:"₹6,499",agencySub:"/mo",sale:"₹5,000",saleSub:"per local sale + ₹499/mo",pitch:"₹5,000 one-time + ₹499/month maintenance"}}
+function planPrices(cur){return (cur||currency())==="USD"?["$12","$25","$49"]:["₹999","₹1,999","₹2,999"]}
 function b64urlEncode(str){const bytes=new TextEncoder().encode(str);let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function b64urlDecode(str){str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";const bin=atob(str);const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
 function parseCSV(text){const rows=[];let row=[],cell="",q=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(q){if(c==='"'&&n==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}else if(c==='"')q=true;else if(c===","){row.push(cell.trim());cell=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&n==="\n")i++;row.push(cell.trim());cell="";if(row.some(x=>x!==""))rows.push(row);row=[]}else cell+=c}row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);return rows}
@@ -162,13 +163,13 @@ function generateSite(p){
  const icons=["✦","◆","●","▲","★","✚"];
  const svcRich=services.map((s,i)=>`<div class="card reveal"><div class="ic">${icons[i%icons.length]}</div><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><a class="learn" href="${wa}">Enquire →</a></div>`).join("");
  const headline=p.headline||n.hero;
- const svc=services.map(s=>`<div class="card"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join("");
  const stats=n.stats.map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("");
  const faq=n.faq.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("");
+ const plans=planPrices(p.cur);
  const pricing=p.pricing?`<section id="pricing"><div class="wrap"><h2>Simple pricing</h2><div class="grid3">
-  <div class="card"><h3>Starter</h3><div class="amt">₹999<small>/mo</small></div><p>Perfect to get started.</p><a class="btn" href="${wa}">Choose Starter</a></div>
-  <div class="card hot"><h3>Pro ⭐</h3><div class="amt">₹1,999<small>/mo</small></div><p>Our most popular plan.</p><a class="btn" href="${wa}">Choose Pro</a></div>
-  <div class="card"><h3>Premium</h3><div class="amt">₹2,999<small>/mo</small></div><p>Everything included.</p><a class="btn" href="${wa}">Choose Premium</a></div></div></div></section>`:"";
+  <div class="card"><h3>Starter</h3><div class="amt">${plans[0]}<small>/mo</small></div><p>Perfect to get started.</p><a class="btn" href="${wa}">Choose Starter</a></div>
+  <div class="card hot"><h3>Pro ⭐</h3><div class="amt">${plans[1]}<small>/mo</small></div><p>Our most popular plan.</p><a class="btn" href="${wa}">Choose Pro</a></div>
+  <div class="card"><h3>Premium</h3><div class="amt">${plans[2]}<small>/mo</small></div><p>Everything included.</p><a class="btn" href="${wa}">Choose Premium</a></div></div></div></section>`:"";
  const review=p.review?`<section><div class="wrap"><h2>Loved by customers</h2><div class="card" style="max-width:720px"><div style="color:#facc15;font-size:20px">★★★★★</div><p style="font-size:18px">“${esc(p.review)}”</p><p class="mut">— Google review${p.rating?" · "+esc(p.rating)+"★":""}${p.reviews?" ("+esc(p.reviews)+" reviews)":""}</p></div></div></section>`:"";
  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(p.name)}${p.city?" — "+esc(p.city):""}</title><meta name="description" content="${esc(n.sub)}">
@@ -202,7 +203,7 @@ footer{border-top:1px solid ${line};padding:34px 0;color:${mut};font-size:14px}.
 .burger2{display:none;margin-left:auto;background:transparent;border:1px solid ${line};color:${fg};border-radius:10px;padding:9px 13px;font-size:18px}
 .reveal{animation:rise .7s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(max-width:820px){.grid3{grid-template-columns:1fr}.burger2{display:block}nav .links{display:none;position:absolute;top:64px;left:12px;right:12px;flex-direction:column;background:${bg};border:1px solid ${line};border-radius:16px;padding:18px;gap:14px}nav .links.open{display:flex}nav .navcta{display:none}.hero{padding:60px 0 50px}}</style></head><body>
-<nav><div class="wrap"><a class="logo" href="#">${esc(p.name)}<i>.</i></a><div class="links" id="mnav"><a href="#services">Services</a>${p.pricing?'<a href="#pricing">Pricing</a>':""}<a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
+<nav><div class="wrap"><a class="logo" href="#">${esc(p.name)}<i>.</i></a><div class="links" id="mnav" onclick="this.classList.remove('open')"><a href="#services">Services</a>${p.pricing?'<a href="#pricing">Pricing</a>':""}<a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
 <button class="burger2" aria-label="Open menu" onclick="document.getElementById('mnav').classList.toggle('open')">☰</button>
 <a class="btn navcta" style="margin-left:auto;padding:10px 18px" href="${wa}">${esc(n.cta)}</a></div></nav>
 <header class="hero"><div class="wrap"><span class="tag">${n.emoji} ${esc(n.label)}${p.city?" · "+esc(p.city):""}${p.rating?" · "+esc(p.rating)+"★":""}</span>
@@ -220,7 +221,7 @@ ${pricing}${review}
 <section id="contact"><div class="wrap"><h2>Visit us</h2><p class="mut">${esc(p.address||p.city||"")}${phone?"<br>Call / WhatsApp: +"+esc(phone):""}</p>
 <form id="enquiryForm"><input name="n" placeholder="Your name" required><textarea name="m" placeholder="How can we help?" required></textarea>
 <button class="btn" type="submit">${phone?"Send on WhatsApp":"Send enquiry"}</button><p class="mut" id="formMsg" role="status"></p></form>
-<script>document.getElementById("enquiryForm").addEventListener("submit",function(e){e.preventDefault();var phone=${JSON.stringify(phone)},biz=${JSON.stringify(p.name)};var msg="Hi "+biz+", I am "+this.n.value+". "+this.m.value;if(phone){window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank")}else{document.getElementById("formMsg").textContent="Thanks! Online contact is being set up — please visit us in person for now."}});<\/script></div></section>
+<script>document.getElementById("enquiryForm").addEventListener("submit",function(e){e.preventDefault();var phone=${JSON.stringify(phone).replace(/</g,"\\u003c")},biz=${JSON.stringify(p.name).replace(/</g,"\\u003c")};var msg="Hi "+biz+", I am "+this.n.value+". "+this.m.value;if(phone){window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank")}else{document.getElementById("formMsg").textContent="Thanks! Online contact is being set up — please visit us in person for now."}});<\/script></div></section>
 <div class="cta"><h2>Ready to get started?</h2><p>Message ${esc(p.name)} today — replies are quick and friendly.</p><a class="btn" href="${wa}">${esc(n.cta)}</a></div>
 <footer><div class="wrap">© ${new Date().getFullYear()} ${esc(p.name)}${p.city?", "+esc(p.city):""}. All rights reserved.</div></footer>
 <a class="wa" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp us</a>
@@ -263,7 +264,7 @@ function localRefine(p,cmd){
   const hm0=cmd.match(/headline[:\s]+["“]?(.+?)["”]?$/i);
   if(hm0&&/headline/.test(c)){p.headline=hm0[1];html=html.replace(/<h1([^>]*)>[\s\S]*?<\/h1>/i,"<h1$1>"+esc(hm0[1])+"</h1>");done.push("new headline")}
   if(/urgent/.test(c)){p.headline="Limited slots — book today, start tomorrow.";html=html.replace(/<h1([^>]*)>[\s\S]*?<\/h1>/i,"<h1$1>"+esc(p.headline)+"</h1>");done.push("urgent headline")}
-  if(/pricing|price table|plans/.test(c)&&!/id=["']pricing/.test(html)){p.pricing=true;html=html.replace(/<\/body>/i,'<section id="pricing" style="padding:64px 20px;text-align:center"><h2>Simple pricing</h2><p>Starter ₹999/mo · Pro ₹1,999/mo · Premium ₹2,999/mo</p></section></body>');done.push("pricing section")}
+  if(/pricing|price table|plans/.test(c)&&!/id=["']pricing/.test(html)){p.pricing=true;const pl=planPrices(p.cur);html=html.replace(/<\/body>/i,'<section id="pricing" style="padding:64px 20px;text-align:center"><h2>Simple pricing</h2><p>Starter '+pl[0]+'/mo · Pro '+pl[1]+'/mo · Premium '+pl[2]+'/mo</p></section></body>');done.push("pricing section")}
   if(/dark/.test(c)){html=html.replace(/<\/head>/i,"<style>body{background:#0a0a0c!important;color:#fafafa!important}</style></head>");done.push("dark theme")}
   if(/light|minimal|clean/.test(c)){html=html.replace(/<\/head>/i,"<style>body{background:#ffffff!important;color:#111827!important}</style></head>");done.push("light theme")}
   if(!done.length)return null;
@@ -314,7 +315,7 @@ function downloadZip(p){
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("ZIP downloaded ✓");
 }
 /* ---------- Pitch / outreach ---------- */
-function pitchPayload(p){const a=agency();return {v:1,id:p.id,name:p.name,niche:p.niche,vibe:p.vibe,city:p.city,phone:p.phone,address:p.address,rating:p.rating,reviews:p.reviews,review:p.review,headline:p.headline,color:p.color,services:p.services,pricing:p.pricing,customHtml:!!p.customHtml,html:p.customHtml?p.html:"",agency:{name:a.name,phone:a.phone,email:a.email,paymentLink:a.paymentLink,city:a.city}}}
+function pitchPayload(p){const a=agency();return {v:1,cur:p.cur||currency(),id:p.id,name:p.name,niche:p.niche,vibe:p.vibe,city:p.city,phone:p.phone,address:p.address,rating:p.rating,reviews:p.reviews,review:p.review,headline:p.headline,color:p.color,services:p.services,pricing:p.pricing,customHtml:!!p.customHtml,html:p.customHtml?p.html:"",agency:{name:a.name,phone:a.phone,email:a.email,paymentLink:a.paymentLink,city:a.city}}}
 function pitchLink(p){return location.origin+location.pathname+"#/preview?d="+b64urlEncode(JSON.stringify(pitchPayload(p)))}
 function waPitch(p){const a=agency(),who=a.name||"your web developer",from=a.city?" from "+a.city:"",sign=a.name?" — "+a.name:"",contact=a.phone?", "+a.phone:"";
  return "Hello "+p.name+" team 👋 I'm "+who+", a web developer"+from+". I noticed you have great reviews but no website, so I built a free demo website for you — have a look: "+pitchLink(p)+"\n\nIf you like it, I'll make it live with your real photos & pricing: "+priceSet().pitch+". No advance needed to see it."+sign+contact}
@@ -375,16 +376,16 @@ window.SF={
  claim(){const p=window.__previewProject;if(p)openClientClaim(p)}
 };
 function openClientClaim(p){
- const a=p._agency||agency(),pr=priceSet();
+ const a=p._agency||agency(),pr=priceSet(p._cur),payLink=/^https?:\/\//i.test(a.paymentLink||"")?a.paymentLink:"";
  const wa=a.phone?"https://wa.me/"+String(a.phone).replace(/\D/g,"")+"?text="+encodeURIComponent("Hello, I saw the website preview for "+p.name+" and I want to claim it ("+pr.pitch+"). Please share payment details."):"";
  $("#overlay").innerHTML=`<div class="modal"><div class="box rise">
  <h2 style="margin:0 0 6px">Claim this website</h2>
  <p style="color:var(--mut);line-height:1.65">Built for <b style="color:#fff">${esc(p.name)}</b>.<br>Price: <b style="color:#fff">${pr.pitch}</b><br>Message us to confirm — payment is arranged directly with ${esc(a.name||"the agency")}, then your site goes live on your domain with your real photos & pricing. No payment is taken on this preview page.</p>
  <div style="display:grid;gap:10px;margin-top:16px">
- ${a.paymentLink?`<a class="btn" style="justify-content:center" target="_blank" rel="noopener" href="${esc(a.paymentLink)}">Pay securely →</a>`:""}
+ ${payLink?`<a class="btn" style="justify-content:center" target="_blank" rel="noopener" href="${esc(payLink)}">Pay securely →</a>`:""}
  ${wa?`<a class="btn" style="justify-content:center" target="_blank" rel="noopener" href="${wa}">💬 Claim on WhatsApp</a>`:""}
  ${a.email?`<a class="btn ghost" style="justify-content:center" href="mailto:${esc(a.email)}?subject=${encodeURIComponent("Claim website for "+p.name)}">✉️ Claim by email</a>`:""}
- ${!wa&&!a.email&&!a.paymentLink?'<p style="color:var(--mut)">Contact details will be shared by the person who sent you this preview.</p>':""}
+ ${!wa&&!a.email&&!payLink?'<p style="color:var(--mut)">Contact details will be shared by the person who sent you this preview.</p>':""}
  <button class="btn ghost" onclick="closeOverlay()">Keep previewing</button></div></div></div>`;
 }
 
@@ -478,8 +479,8 @@ function viewStudio(){
   <div class="toolbar">
    ${["desktop","tablet","mobile"].map(v=>`<button class="tbtn ${studio.viewport===v?"on":""}" data-vp="${v}">${v==="desktop"?"🖥 Desktop":v==="tablet"?"▭ Tablet":"📱 Mobile"}</button>`).join("")}
    <button class="tbtn" id="refreshBtn">↻ Refresh</button>
-   <button class="tbtn" onclick="SF.copyPitch('${p.id}')">🔗 Copy pitch link</button>
-   <a class="tbtn" href="${esc(pitchLink(p))}" target="_blank" rel="noopener">👀 Client preview</a>
+   <button class="tbtn" id="copyPitchBtn">🔗 Copy pitch link</button>
+   <a class="tbtn" id="pvLink" href="${esc(pitchLink(p))}" target="_blank" rel="noopener">👀 Client preview</a>
    <span style="flex:1"></span>
    ${p.paid?'<span class="badge b-sold">UNLOCKED ✓</span>':`<button class="btn small" onclick="SF.buy('${p.id}')">Buy & Unlock Site</button>`}
   </div>
@@ -492,7 +493,7 @@ function viewStudio(){
  $("#ai-provider").value=aiProvider();
  $$("[data-vp]").forEach(b=>b.onclick=()=>{readForm();persistAI();studio.viewport=b.dataset.vp;$$("[data-vp]").forEach(x=>x.classList.toggle("on",x===b));const fw=$("#frameWrap");fw.className="framewrap "+(studio.viewport==="desktop"?"":studio.viewport)});
  $("#newSiteBtn").onclick=()=>{readForm();save();studio.project=makeProject({name:"New Business",niche:"gym",vibe:"Bold"});DB.projects.unshift(studio.project);studio.chat=[];studio.chatProjectId=studio.project.id;save();viewStudio();toast("Fresh site started ✨")};
- $("#agSave").onclick=()=>{DB.agency={name:$("#ag-name").value.trim(),phone:$("#ag-phone").value.trim(),city:$("#ag-city").value.trim(),email:$("#ag-email").value.trim(),paymentLink:$("#ag-pay").value.trim()};save();toast("Agency profile saved ✓")};
+ $("#agSave").onclick=()=>{DB.agency={name:$("#ag-name").value.trim(),phone:$("#ag-phone").value.trim(),city:$("#ag-city").value.trim(),email:$("#ag-email").value.trim(),paymentLink:$("#ag-pay").value.trim()};readForm();p.cur=currency();save();const el=$("#pvLink");if(el)el.href=pitchLink(p);toast("Agency profile saved ✓")};
  $("#refreshBtn").onclick=()=>{frame.srcdoc=p.html;toast("Preview refreshed")};
  function readForm(){
   Object.assign(p,{name:$("#f-name").value.trim()||"My Business",niche:$("#f-niche").value,vibe:$("#f-vibe").value,
@@ -506,26 +507,29 @@ function viewStudio(){
   setAI("sf-key",k);setAI("sf-model",$("#ai-model").value.trim());setAI("sf-base",$("#ai-base").value.trim());
   return $("#ai-use").checked&&!!k;
  }
+ function refreshPvLink(){const el=$("#pvLink");if(el)el.href=pitchLink(p)}
+ $("#pvLink").addEventListener("click",()=>{readForm();p.cur=currency();if(!p.customHtml)p.html=generateSite(p);save();refreshPvLink()});
+ $("#copyPitchBtn").onclick=()=>{readForm();p.cur=currency();if(!p.customHtml)p.html=generateSite(p);save();refreshPvLink();copyText(pitchLink(p),"Pitch link copied ✓")};
  $("#genBtn").onclick=async()=>{
-  readForm();const useAI=persistAI();const b=$("#genBtn");b.disabled=true;
+  readForm();p.cur=currency();const useAI=persistAI();const b=$("#genBtn");b.disabled=true;
   b.innerHTML='<span class="spin"></span> '+(useAI?"AI is forging…":"Forging…");
   try{
    p.html=useAI?await aiGenerate(p):generateSite(p);p.customHtml=!!useAI;
    if(!DB.projects.find(x=>x.id===p.id))DB.projects.unshift(p);
-   save();frame.srcdoc=p.html;toast("Website forged ⚒️");
-  }catch(e){if(!p.customHtml)p.html=generateSite(p);save();frame.srcdoc=p.html;toast("AI failed ("+e.message+") — "+(p.customHtml?"kept your AI design":"built-in engine used"))}
+   save();frame.srcdoc=p.html;refreshPvLink();toast("Website forged ⚒️");
+  }catch(e){if(!p.customHtml)p.html=generateSite(p);save();frame.srcdoc=p.html;refreshPvLink();toast("AI failed ("+e.message+") — "+(p.customHtml?"kept your AI design":"built-in engine used"))}
   b.disabled=false;b.innerHTML="⚒️ Generate website";
  };
  $("#chatForm").onsubmit=async e=>{
   e.preventDefault();const cmd=$("#chatIn").value.trim();if(!cmd)return;$("#chatIn").value="";
-  studio.chat.push(["me",cmd]);readForm();const useAI=persistAI();
+  studio.chat.push(["me",cmd]);readForm();p.cur=currency();const useAI=persistAI();
   const box=$("#chatBox");box.innerHTML=studio.chat.map(m=>`<div class="msg ${m[0]}">${esc(m[1])}</div>`).join("")+'<div class="msg ai"><span class="spin"></span> Editing…</div>';
   let reply;
   try{
    if(useAI){p.html=await aiRefine(p,cmd);p.customHtml=true;reply="Done — AI updated the site ✨"}
    else{const d=localRefine(p,cmd);reply=d?("Done: "+d+" ✓"):"I can do: darker / light / luxury / playful, add pricing, a colour (red, blue, purple…), or “headline: …”. Add your AI key above for free-form edits."}
   }catch(err){const d=localRefine(p,cmd);reply=d?("AI failed, applied locally: "+d):"AI failed ("+err.message+"). Try a built-in command."}
-  save();frame.srcdoc=p.html;studio.chat.push(["ai",reply]);
+  save();frame.srcdoc=p.html;refreshPvLink();studio.chat.push(["ai",reply]);
   box.innerHTML=studio.chat.map(m=>`<div class="msg ${m[0]}">${esc(m[1])}</div>`).join("");
   box.scrollTop=box.scrollHeight;
  };
@@ -534,7 +538,7 @@ function viewStudio(){
 let adminTab="leads";
 function viewAdmin(){
  const leads=DB.leads,projects=DB.projects;
- const revenue=DB.orders.reduce((s,o)=>s+(o.cur==="INR"?o.amount:o.amount*83),0);
+ const usd=currency()==="USD";const revenue=DB.orders.reduce((s,o)=>s+(usd?(o.cur==="USD"?o.amount:o.amount/83):(o.cur==="INR"?o.amount:o.amount*83)),0);
  const viewed=Object.values(DB.views).reduce((a,b)=>a+b,0);
  $("#app").innerHTML=`<div class="wrap" style="padding:36px 20px 70px">
  <h2 class="sec">🎯 Lead Hunter & Agency</h2><p class="secsub">Find businesses without websites, forge their site, pitch on WhatsApp. Preview before you pitch — always.</p>
@@ -542,7 +546,7 @@ function viewAdmin(){
   <div class="kpi"><b>${leads.length}</b><span>Total leads</span></div>
   <div class="kpi"><b>${projects.length}</b><span>Sites generated</span></div>
   <div class="kpi"><b>${viewed}</b><span>Pitch link views</span></div>
-  <div class="kpi"><b>₹${revenue.toLocaleString("en-IN")}</b><span>Revenue (demo orders)</span></div>
+  <div class="kpi"><b>${usd?"$":"₹"}${Math.round(revenue).toLocaleString(usd?"en-US":"en-IN")}</b><span>Revenue (demo orders)</span></div>
  </div>
  <div class="tabs">${[["leads","🎯 Leads"],["outreach","📤 Outreach Hub"],["import","📥 Import / Search"]].map(([k,l])=>`<button class="tbtn ${adminTab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>
  <div id="adminBody"></div></div>`;
@@ -605,15 +609,16 @@ function viewAdmin(){
  if(adminTab==="outreach"){
   const ready=projects;
   body.innerHTML=ready.length?`<div class="grid2">${ready.map(p=>{
-   const em=emailPitch(p);
+   const link=pitchLink(p),longLink=link.length>3500;
    return `<div class="card"><h3 style="margin:0 0 4px">${esc(p.name)} <span class="badge b-${p.status.toLowerCase()}">${p.status}</span></h3>
-   <p style="color:var(--mut);font-size:13px;margin:0 0 12px">Pitch link: ${esc(pitchLink(p))}<br>Views: ${DB.views[p.id]||0}</p>
+   <p style="color:var(--mut);font-size:13px;margin:0 0 12px">🔗 Pitch link ready · ${link.length.toLocaleString()} characters<br>Views: ${DB.views[p.id]||0}</p>
+   ${longLink?'<p style="color:#fbbf24;font-size:13px;line-height:1.55;margin:0 0 12px">⚠️ This AI-generated site makes a very long pitch link ('+link.length.toLocaleString()+' chars) — WhatsApp may truncate it. Safer: unlock/download the ZIP and host it free (e.g. Netlify Drop), then send that short link.</p>':""}
    <div style="display:flex;gap:8px;flex-wrap:wrap">
     ${p.phone?`<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/${String(p.phone).replace(/\D/g,"")}?text=${encodeURIComponent(waPitch(p))}" data-pitched="${p.id}">💬 WhatsApp pitch</a>`:""}
     <button class="btn ghost small" data-copywa="${p.id}">Copy WhatsApp text</button>
     <button class="btn ghost small" data-copyem="${p.id}">Copy email</button>
     <button class="btn ghost small" onclick="SF.copyPitch('${p.id}')">Copy pitch link</button>
-    <a class="btn ghost small" href="${esc(pitchLink(p))}" target="_blank" rel="noopener">Preview</a></div></div>`}).join("")}</div>`
+    <a class="btn ghost small" href="${esc(link)}" target="_blank" rel="noopener">Preview</a></div></div>`}).join("")}</div>`
   :'<div class="empty">No sites yet — generate one in the Studio.</div>';
   $$("[data-copywa]").forEach(b=>b.onclick=()=>copyText(waPitch(DB.projects.find(p=>p.id===b.dataset.copywa)),"WhatsApp pitch copied ✓"));
   $$("[data-copyem]").forEach(b=>b.onclick=()=>{const e=emailPitch(DB.projects.find(p=>p.id===b.dataset.copyem));copyText("Subject: "+e.subject+"\n\n"+e.body,"Email copied ✓")});
@@ -671,13 +676,13 @@ function viewPreview(arg){
  if(arg&&arg.startsWith("?d=")){
   try{const d=JSON.parse(b64urlDecode(decodeURIComponent(arg.slice(3))));
    p=makeProject({name:d.name||"Business",niche:NICHES[d.niche]?d.niche:categoryFromText(d.niche+" "+d.name),vibe:d.vibe,city:d.city,phone:d.phone,address:d.address,rating:d.rating,reviews:d.reviews,review:d.review,headline:d.headline,color:d.color,services:d.services,pricing:d.pricing,customHtml:d.customHtml});
-   p.id=d.id||p.id;if(d.customHtml&&d.html)p.html=d.html;p.paid=false;p.editsUsed=0;p._agency=d.agency||{};
+   p.id=d.id||p.id;p.cur=d.cur||"INR";p._cur=p.cur;if(d.customHtml&&d.html)p.html=d.html;else p.html=generateSite(p);p.paid=false;p.editsUsed=0;p._agency=d.agency||{};
    const local=DB.projects.find(x=>x.id===p.id);
    if(local){DB.views[local.id]=(DB.views[local.id]||0)+1;if(!local.paid&&local.status==="Pitched")local.status="Viewed";const lead=DB.leads.find(l=>l.id===local.leadId);if(lead&&lead.status==="Pitched")lead.status="Viewed";save()}
   }catch(e){p=null}
  }else{
   p=DB.projects.find(x=>x.id===arg);
-  if(p){DB.views[p.id]=(DB.views[p.id]||0)+1;if(!p.paid&&p.status==="Pitched")p.status="Viewed";const lead=DB.leads.find(l=>l.id===p.leadId);if(lead&&lead.status==="Pitched")lead.status="Viewed";save();p._agency=agency()}
+  if(p){DB.views[p.id]=(DB.views[p.id]||0)+1;if(!p.paid&&p.status==="Pitched")p.status="Viewed";const lead=DB.leads.find(l=>l.id===p.leadId);if(lead&&lead.status==="Pitched")lead.status="Viewed";save();p._agency=agency();p._cur=p.cur||currency()}
  }
  if(!p){$("#app").innerHTML='<div class="wrap" style="padding:70px 20px"><div class="empty">This preview link looks broken or incomplete.<br><br><a class="btn" href="#/studio">Forge a site</a></div></div>';return}
  window.__previewProject=p;
