@@ -13,10 +13,11 @@ Live: https://bits-beyond-ctrl.github.io/
 Also live from this repo:
 
 - **[AI Website Seller](https://bits-beyond-ctrl.github.io/ai-website-seller/)** — the first version of the website-selling tool; SiteForge AI is its successor.
+- **[Java Music Visualizer](java-music-visualizer/)** — pure-Java desktop music visualizer: hand-rolled FFT, Swing bars/wave/orbit modes, procedural demo track, zero dependencies. Source + README in [`java-music-visualizer/`](java-music-visualizer/).
 
 ## Project count
 
-13 projects shipped, counted the same way as before: this portfolio plus the 10 other projects from 24 Dec 2026 (JEE Revision Tracker, JEE Formula & PYQ Vault, JEE Study Mobile App, JEE Study API, AI Finance Intelligence, AI Gym Coach, Freelance Client CRM, ML Price Predictor, AI Resume Builder, Faceless YouTube Engine), plus the 2 newer live builds above (SiteForge AI, AI Website Seller). Generated demo sites made *with* SiteForge are not counted as separate projects.
+14 projects shipped, counted the same way as before: this portfolio plus the 10 other projects from 24 Dec 2026 (JEE Revision Tracker, JEE Formula & PYQ Vault, JEE Study Mobile App, JEE Study API, AI Finance Intelligence, AI Gym Coach, Freelance Client CRM, ML Price Predictor, AI Resume Builder, Faceless YouTube Engine), plus SiteForge AI and AI Website Seller, plus the Java Music Visualizer desktop app. Generated demo sites made *with* SiteForge are not counted as separate projects.
 
 ## APEX standard
 Part of Nilesh Bugalia's 13-project portfolio. Built in public, versioned, documented, and continuously upgraded.
