@@ -87,8 +87,9 @@ java -jar java-music-visualizer.jar --self-test
 Checks FFT peak detection (440 Hz sine), silence handling, band mapping,
 synth bounds/energy, mono/stereo line formats, progress-time formatting,
 loop toggle, mic format, cached-FFT consistency, pause decay, and the
-drag-and-drop file filter. CI runs the same check on every push
-(`.github/workflows/java-music-visualizer.yml` at the repo root).
+drag-and-drop file filter. A ready-to-use CI workflow
+(`.github/workflows/java-music-visualizer.yml` in this folder) runs the
+same check on every push once copied to the repository root.
 
 ## Notes
 
