@@ -57,6 +57,52 @@ public final class SelfTest {
         catch (Exception e) { bareOk = false; }
         failures += check("ensureParent bare filename", bareOk);
 
+        // 7) progress time formatting
+        failures += check("formatTime 0:00", AudioEngine.formatTime(0).equals("00:00"));
+        failures += check("formatTime 72s", AudioEngine.formatTime(72).equals("01:12"));
+        failures += check("formatTime 225s", AudioEngine.formatTime(225).equals("03:45"));
+        failures += check("formatTime hour", AudioEngine.formatTime(3725).equals("1:02:05"));
+        failures += check("formatTime unknown", AudioEngine.formatTime(-1).equals("--:--"));
+
+        // 8) loop toggle + fresh engine state (endless duration, position 0)
+        AudioEngine engine = new AudioEngine();
+        failures += check("loop off by default", !engine.isLoop());
+        engine.setLoop(true);
+        failures += check("loop toggles on", engine.isLoop());
+        failures += check("fresh engine endless", engine.durationSeconds() < 0
+                && engine.positionSeconds() == 0 && !engine.isPlaying());
+
+        // 9) mic capture format: 44.1kHz 16-bit mono
+        failures += check("mic format mono 44.1k",
+                AudioEngine.micFormat().getChannels() == 1
+                        && AudioEngine.micFormat().getSampleRate() == 44100
+                        && AudioEngine.micFormat().getSampleSizeInBits() == 16);
+
+        // 10) cached FFT tables: identical results on repeat, table cached
+        double[] mag2 = Fft.magnitudes(sine);
+        boolean identical = mag.length == mag2.length;
+        for (int i = 0; identical && i < mag.length; i++) identical = mag[i] == mag2[i];
+        failures += check("FFT repeat identical (cached tables)", identical);
+        failures += check("FFT tables cached", Fft.tablesCached(n));
+
+        // 11) pause decay: silence fed to the panel brings bands to ~zero
+        VisualizerPanel panel = new VisualizerPanel();
+        double[] loudBands = Fft.logBands(mag, rate, 64);
+        for (int i = 0; i < 10; i++) panel.update(loudBands, sine, 1.0 / 60);
+        double[] zeroBands = new double[64];
+        for (int i = 0; i < 120; i++) panel.update(zeroBands, new double[n], 1.0 / 60);
+        double maxAfter = 0; for (double v : panel.bandsSnapshot()) maxAfter = Math.max(maxAfter, v);
+        failures += check("bands decay to zero on silence", maxAfter < 0.01);
+
+        // 12) drag-and-drop file filter
+        failures += check("drop filter accepts wav/aiff/au",
+                Main.isAudioFile(new java.io.File("song.WAV"))
+                        && Main.isAudioFile(new java.io.File("a.aiff"))
+                        && Main.isAudioFile(new java.io.File("a.au")));
+        failures += check("drop filter rejects mp3/txt",
+                !Main.isAudioFile(new java.io.File("song.mp3"))
+                        && !Main.isAudioFile(new java.io.File("notes.txt")));
+
         System.out.println(failures == 0 ? "ALL TESTS PASSED" : failures + " TEST(S) FAILED");
         return failures == 0 ? 0 : 1;
     }

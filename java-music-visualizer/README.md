@@ -5,7 +5,8 @@ playback, and a hand-rolled FFT. **Zero dependencies, no build tool needed.**
 
 ![Java Music Visualizer](docs/screenshot.svg)
 
-> Animated demo: run `java -jar java-music-visualizer.jar --demo-gif docs/demo.gif`
+> Animated demo: `java -jar java-music-visualizer.jar --demo-gif docs/demo.gif`
+> renders a compact looping GIF (Bars → Orbit) you can embed anywhere.
 
 ## Run it
 
@@ -13,6 +14,7 @@ playback, and a hand-rolled FFT. **Zero dependencies, no build tool needed.**
 ./build.sh          # compiles + packages java-music-visualizer.jar
 java -jar java-music-visualizer.jar            # demo track plays instantly
 java -jar java-music-visualizer.jar song.wav   # or your own WAV / AIFF / AU file
+java -jar java-music-visualizer.jar --mic      # live microphone / audio-in
 ```
 
 Windows: `build.bat` then the same `java -jar` commands.
@@ -29,8 +31,15 @@ so the bars dance immediately.
   layered **Wave**form, and an **Orbit** ring with a bass-reactive core
 - **3 themes** — Ultraviolet, Solar Flare, Deep Ocean (press `T`)
 - **Particles + breathing glow** that react to bass energy
-- **Playback** — open WAV/AIFF/AU, play/pause, volume slider
-- **Keyboard** — `Space` pause · `M` mode · `T` theme
+- **Live mic / audio-in** — `TargetDataLine` capture (still zero dependencies):
+  reacts to music in the room, or to Spotify/YouTube if a loopback /
+  stereo-mix device is your default input. Capture only, no feedback.
+- **Playback** — open WAV/AIFF/AU, **drag-and-drop** a file onto the window,
+  play/pause, volume slider (bars tap the unscaled signal, so low volume
+  still dances), **progress bar** `01:12 / 03:45`, **loop toggle**
+- **Fullscreen** — `F` / `F11` hides header + controls, `Esc` exits
+- **Keyboard** — `Space` pause · `M` mode · `T` theme · `F` fullscreen · `L` loop
+- **Smooth pause** — bars and peak caps decay to zero instead of freezing
 - **Headless rendering** — `--screenshot out.png`, `--demo-gif out.gif`,
   `--self-test` (FFT/synth checks, used in CI-style verification)
 
@@ -44,10 +53,14 @@ AudioEngine ──streams──▶ SourceDataLine (speakers)
 
 - `AudioEngine` decodes audio to 16-bit PCM, streams it, and taps a mono
   copy into a 2048-sample ring buffer.
-- `Fft` is a dependency-free radix-2 FFT; magnitudes are log-compressed so
-  quiet detail still moves.
+- `Fft` is a dependency-free radix-2 FFT with **precomputed Hann + twiddle
+  tables** (zero trig per frame) and reused scratch buffers; magnitudes are
+  log-compressed so quiet detail still moves.
 - `VisualizerPanel` smooths bands (fast attack, slow fall), tracks peak caps,
-  and paints with Java2D gradients/antialiasing.
+  and paints from **256-entry colour lookup tables** with reused shapes —
+  near-zero per-frame allocation. Particles advance in `update(dt)`, so
+  motion is frame-rate independent.
+- The speaker buffer is 4 KB (~23 ms stereo) for tight beat sync.
 - `DemoSynth.sample(t)` is a pure function of time — the same code feeds the
   speakers, the screenshot renderer, and the demo GIF.
 
@@ -72,7 +85,10 @@ java -jar java-music-visualizer.jar --self-test
 ```
 
 Checks FFT peak detection (440 Hz sine), silence handling, band mapping,
-synth bounds/energy, and input validation.
+synth bounds/energy, mono/stereo line formats, progress-time formatting,
+loop toggle, mic format, cached-FFT consistency, pause decay, and the
+drag-and-drop file filter. CI runs the same check on every push
+(`.github/workflows/java-music-visualizer.yml` at the repo root).
 
 ## Notes
 

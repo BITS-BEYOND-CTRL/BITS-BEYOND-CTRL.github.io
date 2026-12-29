@@ -4,6 +4,7 @@ import javax.imageio.ImageIO;
 import javax.imageio.stream.FileImageOutputStream;
 import javax.imageio.metadata.IIOMetadata;
 import javax.imageio.metadata.IIOMetadataNode;
+import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -11,13 +12,16 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
+import java.awt.datatransfer.DataFlavor;
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Java Music Visualizer — pure Java 17+, zero dependencies.
  *   java -jar java-music-visualizer.jar            launch UI (demo track)
  *   java -jar java-music-visualizer.jar song.wav   launch UI playing a file
+ *   java -jar java-music-visualizer.jar --mic      launch UI on mic / audio-in
  *   --screenshot out.png   render one frame headlessly
  *   --demo-gif out.gif     render an animated demo GIF headlessly
  *   --self-test            FFT + synth checks, exit 0/1
@@ -49,7 +53,7 @@ public final class Main {
         double[] samples = new double[AudioEngine.FFT_SIZE];
         for (int i = 0; i < samples.length; i++)
             samples[i] = synth.sample(t - (samples.length - i) / (double) DemoSynth.SAMPLE_RATE);
-        p.update(Fft.logBands(Fft.magnitudes(samples), DemoSynth.SAMPLE_RATE, 64), samples);
+        p.update(Fft.logBands(Fft.magnitudes(samples), DemoSynth.SAMPLE_RATE, 64), samples, 1.0 / 30);
     }
 
     private static BufferedImage frame(VisualizerPanel p, int w, int h) {
@@ -87,16 +91,17 @@ public final class Main {
     }
 
     static void renderGif(File out) throws IOException {
-        int w = 720, h = 450, frames = 60;
+        int w = 440, h = 275, frames = 36; // compact enough to embed in the README
         VisualizerPanel p = demoPanel(w, h, VisualizerPanel.Mode.BARS);
         DemoSynth synth = new DemoSynth();
         ensureParent(out);
+        java.nio.file.Files.deleteIfExists(out.toPath()); // FileImageOutputStream does not truncate
         var writer = ImageIO.getImageWritersBySuffix("gif").next();
         try (var stream = new FileImageOutputStream(out)) {
             writer.setOutput(stream);
             writer.prepareWriteSequence(null);
             for (int f = 0; f < frames; f++) {
-                if (f == 30) p.setMode(VisualizerPanel.Mode.ORBIT);
+                if (f == 18) p.setMode(VisualizerPanel.Mode.ORBIT);
                 feedDemo(p, synth, 4.0 + f / 15.0);
                 BufferedImage img = frame(p, w, h);
                 IIOMetadata meta = writer.getDefaultImageMetadata(
@@ -161,12 +166,15 @@ public final class Main {
     // ---------- Swing UI ----------
     private final AudioEngine engine = new AudioEngine();
     private final VisualizerPanel panel = new VisualizerPanel();
-    private JLabel trackLabel, statusLabel;
-    private JButton playBtn, modeBtn, themeBtn;
-    private JPanel root;
+    private JLabel trackLabel, statusLabel, timeLabel;
+    private JButton playBtn, modeBtn, themeBtn, loopBtn;
+    private JProgressBar progress;
+    private JPanel root, header, controls;
+    private JFrame frame;
+    private boolean fullscreen;
 
     private void buildUi(String fileArg) {
-        JFrame frame = new JFrame("Java Music Visualizer");
+        frame = new JFrame("Java Music Visualizer");
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.setSize(1100, 720);
         frame.setMinimumSize(new Dimension(720, 480));
@@ -175,7 +183,7 @@ public final class Main {
         root = new JPanel(new BorderLayout());
         root.setBackground(panel.themeBg());
 
-        JPanel header = new JPanel(new BorderLayout());
+        header = new JPanel(new BorderLayout());
         header.setOpaque(false);
         header.setBorder(BorderFactory.createEmptyBorder(18, 24, 4, 24));
         JLabel title = new JLabel("♪  MUSIC VISUALIZER");
@@ -188,7 +196,10 @@ public final class Main {
         header.add(trackLabel, BorderLayout.EAST);
         root.add(header, BorderLayout.NORTH);
         root.add(panel, BorderLayout.CENTER);
-        root.add(buildControls(frame), BorderLayout.SOUTH);
+        controls = buildControls(frame);
+        root.add(controls, BorderLayout.SOUTH);
+        installDragAndDrop(root);
+        installDragAndDrop(panel);
         frame.setContentPane(root);
 
         // Window-wide key bindings: keep working even after the volume
@@ -198,6 +209,10 @@ public final class Main {
         keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), "togglePlay");
         keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_M, 0), "cycleMode");
         keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_T, 0), "cycleTheme");
+        keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_F, 0), "fullscreen");
+        keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_F11, 0), "fullscreen");
+        keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "exitFullscreen");
+        keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_L, 0), "toggleLoop");
         actions.put("togglePlay", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) { togglePlay(); }
         });
@@ -207,19 +222,52 @@ public final class Main {
         actions.put("cycleTheme", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) { cycleTheme(); }
         });
+        actions.put("fullscreen", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { setFullscreen(!fullscreen); }
+        });
+        actions.put("exitFullscreen", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { if (fullscreen) setFullscreen(false); }
+        });
+        actions.put("toggleLoop", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { toggleLoop(); }
+        });
 
-        // 60fps analysis loop
+        // 60fps analysis loop. When paused/stopped/ended, feed silence so
+        // bars and peak caps smoothly decay to zero instead of freezing.
+        double[] silence = new double[AudioEngine.FFT_SIZE];
         new Timer(16, e -> {
-            double[] samples = engine.snapshot();
+            double[] samples = engine.isPlaying() ? engine.snapshot() : silence;
             panel.update(Fft.logBands(Fft.magnitudes(samples), engine.sampleRate(), 64), samples);
+            refreshProgress();
         }).start();
 
         frame.setVisible(true);
-        if (fileArg != null) openFile(new File(fileArg)); else engine.playDemo();
+        if ("--mic".equals(fileArg)) openMic();
+        else if (fileArg != null) openFile(new File(fileArg));
+        else engine.playDemo();
         refreshStatus();
     }
 
     private JPanel buildControls(JFrame frame) {
+        JPanel south = new JPanel(new BorderLayout());
+        south.setOpaque(false);
+
+        JPanel progressRow = new JPanel(new BorderLayout(10, 0));
+        progressRow.setOpaque(false);
+        progressRow.setBorder(BorderFactory.createEmptyBorder(2, 24, 0, 24));
+        progress = new JProgressBar(0, 1000);
+        progress.setValue(0);
+        progress.setStringPainted(false);
+        progress.setForeground(new Color(0xA855F7));
+        progress.setBackground(new Color(0x2A1650));
+        progress.setBorderPainted(false);
+        timeLabel = new JLabel("00:00 / --:--");
+        timeLabel.setForeground(new Color(0xC4B5FD));
+        timeLabel.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        progressRow.add(progress, BorderLayout.CENTER);
+        progressRow.add(timeLabel, BorderLayout.EAST);
+        south.add(progressRow, BorderLayout.NORTH);
+
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 12));
         bar.setOpaque(false);
 
@@ -231,12 +279,18 @@ public final class Main {
         });
         JButton demo = button("Demo track");
         demo.addActionListener(e -> { engine.playDemo(); trackLabel.setText(engine.trackName()); refreshStatus(); });
+        JButton mic = button("Mic / audio-in");
+        mic.addActionListener(e -> openMic());
         playBtn = button("Pause");
         playBtn.addActionListener(e -> togglePlay());
         modeBtn = button("Mode: Bars");
         modeBtn.addActionListener(e -> cycleMode());
         themeBtn = button("Theme: Ultraviolet");
         themeBtn.addActionListener(e -> cycleTheme());
+        loopBtn = button("Loop: Off");
+        loopBtn.addActionListener(e -> toggleLoop());
+        JButton fsBtn = button("Fullscreen");
+        fsBtn.addActionListener(e -> setFullscreen(!fullscreen));
 
         JSlider volume = new JSlider(0, 100, 80);
         volume.setOpaque(false);
@@ -245,13 +299,88 @@ public final class Main {
         JLabel volLabel = new JLabel("Vol");
         volLabel.setForeground(new Color(0xC4B5FD));
 
-        statusLabel = new JLabel("Space = pause · M = mode · T = theme");
+        statusLabel = new JLabel("Space pause · M mode · T theme · F fullscreen · L loop · drop a .wav anywhere");
         statusLabel.setForeground(new Color(0x8B7FB8));
         statusLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
 
-        bar.add(open); bar.add(demo); bar.add(playBtn); bar.add(modeBtn); bar.add(themeBtn);
+        bar.add(open); bar.add(demo); bar.add(mic); bar.add(playBtn); bar.add(modeBtn);
+        bar.add(themeBtn); bar.add(loopBtn); bar.add(fsBtn);
         bar.add(volLabel); bar.add(volume); bar.add(statusLabel);
-        return bar;
+        south.add(bar, BorderLayout.CENTER);
+        return south;
+    }
+
+    /** Drag-and-drop: drop a WAV/AIFF/AU file anywhere on the window. */
+    private void installDragAndDrop(JComponent target) {
+        target.setTransferHandler(new TransferHandler() {
+            @Override public boolean canImport(TransferSupport support) {
+                return support.isDataFlavorSupported(DataFlavor.javaFileListFlavor);
+            }
+            @Override @SuppressWarnings("unchecked")
+            public boolean importData(TransferSupport support) {
+                if (!canImport(support)) return false;
+                try {
+                    List<File> files = (List<File>) support.getTransferable()
+                            .getTransferData(DataFlavor.javaFileListFlavor);
+                    for (File f : files) {
+                        if (isAudioFile(f)) { openFile(f); return true; }
+                    }
+                } catch (Exception ignored) { /* fall through to false */ }
+                return false;
+            }
+        });
+    }
+
+    static boolean isAudioFile(File f) {
+        String name = f.getName().toLowerCase();
+        return name.endsWith(".wav") || name.endsWith(".aiff")
+                || name.endsWith(".aif") || name.endsWith(".au");
+    }
+
+    /** Fullscreen stage: header + controls hide; F / F11 / Esc to leave. */
+    private void setFullscreen(boolean on) {
+        fullscreen = on;
+        header.setVisible(!on);
+        controls.setVisible(!on);
+        GraphicsDevice device = frame.getGraphicsConfiguration().getDevice();
+        if (device.isFullScreenSupported()) {
+            device.setFullScreenWindow(on ? frame : null);
+        } else {
+            frame.setExtendedState(on ? JFrame.MAXIMIZED_BOTH : JFrame.NORMAL);
+        }
+        root.revalidate();
+    }
+
+    private void openMic() {
+        try {
+            engine.playMic();
+            trackLabel.setText(engine.trackName());
+        } catch (LineUnavailableException | IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(null,
+                    "No microphone / audio-in device available.\n"
+                            + "Tip: set a loopback or stereo-mix device as the default input "
+                            + "to visualise Spotify/YouTube.\n(" + ex.getMessage() + ")",
+                    "Audio-in unavailable", JOptionPane.WARNING_MESSAGE);
+        }
+        refreshStatus();
+    }
+
+    private void toggleLoop() {
+        engine.setLoop(!engine.isLoop());
+        if (loopBtn != null) loopBtn.setText(engine.isLoop() ? "Loop: On" : "Loop: Off");
+    }
+
+    private void refreshProgress() {
+        if (progress == null) return;
+        double pos = engine.positionSeconds(), dur = engine.durationSeconds();
+        if (dur > 0) {
+            progress.setValue((int) Math.min(1000, pos / dur * 1000));
+            timeLabel.setText(AudioEngine.formatTime(pos) + " / " + AudioEngine.formatTime(dur));
+        } else {
+            progress.setValue(0);
+            String suffix = engine.source() == AudioEngine.Source.MIC ? " / LIVE" : " / ∞";
+            timeLabel.setText(AudioEngine.formatTime(pos) + suffix);
+        }
     }
 
     private static String label(VisualizerPanel.Mode m) {
