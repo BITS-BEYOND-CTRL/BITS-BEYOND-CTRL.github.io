@@ -1,0 +1,23 @@
+name: Java Music Visualizer CI
+
+on:
+  push:
+    paths:
+      - "java-music-visualizer/**"
+      - ".github/workflows/java-music-visualizer.yml"
+  workflow_dispatch:
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build and self-test
+        working-directory: java-music-visualizer
+        run: |
+          ./build.sh
+          java -jar java-music-visualizer.jar --self-test
