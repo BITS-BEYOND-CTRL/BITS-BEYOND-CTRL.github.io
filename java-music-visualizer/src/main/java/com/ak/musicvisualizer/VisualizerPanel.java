@@ -40,6 +40,7 @@ public final class VisualizerPanel extends JPanel {
     public void nextMode() { mode = Mode.values()[(mode.ordinal() + 1) % Mode.values().length]; }
     public void setMode(Mode m) { mode = m; }
     public String themeName() { return THEMES[themeIndex].name(); }
+    public Color themeBg() { return THEMES[themeIndex].bg(); }
     public void nextTheme() { themeIndex = (themeIndex + 1) % THEMES.length; setBackground(THEMES[themeIndex].bg()); }
 
     public void update(double[] newBands, double[] newWave) {

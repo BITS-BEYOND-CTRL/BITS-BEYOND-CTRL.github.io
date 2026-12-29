@@ -8,7 +8,7 @@ import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
-import java.awt.event.KeyAdapter;
+import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -60,6 +60,12 @@ public final class Main {
         return img;
     }
 
+    /** Creates the parent folder if the path has one (bare "out.png" has none). */
+    static void ensureParent(File out) {
+        File parent = out.getParentFile();
+        if (parent != null) parent.mkdirs();
+    }
+
     static void renderScreenshot(File out) throws IOException {
         int w = 1280, h = 800;
         VisualizerPanel p = demoPanel(w, h, VisualizerPanel.Mode.BARS);
@@ -75,7 +81,7 @@ public final class Main {
         g.setFont(new Font("SansSerif", Font.PLAIN, 17));
         g.drawString("Pure Java \u00B7 FFT spectrum \u00B7 Ultraviolet theme", 50, 94);
         g.dispose();
-        out.getParentFile().mkdirs();
+        ensureParent(out);
         ImageIO.write(img, "png", out);
         System.out.println("screenshot -> " + out.getPath());
     }
@@ -84,7 +90,7 @@ public final class Main {
         int w = 720, h = 450, frames = 60;
         VisualizerPanel p = demoPanel(w, h, VisualizerPanel.Mode.BARS);
         DemoSynth synth = new DemoSynth();
-        out.getParentFile().mkdirs();
+        ensureParent(out);
         var writer = ImageIO.getImageWritersBySuffix("gif").next();
         try (var stream = new FileImageOutputStream(out)) {
             writer.setOutput(stream);
@@ -147,7 +153,7 @@ public final class Main {
                     48 + i * bw + 1, base + 6, bw - 3, bh * 0.3, c));
         }
         sb.append("</svg>\n");
-        out.getParentFile().mkdirs();
+        ensureParent(out);
         java.nio.file.Files.writeString(out.toPath(), sb.toString());
         System.out.println("screenshot svg -> " + out.getPath());
     }
@@ -156,7 +162,8 @@ public final class Main {
     private final AudioEngine engine = new AudioEngine();
     private final VisualizerPanel panel = new VisualizerPanel();
     private JLabel trackLabel, statusLabel;
-    private JButton playBtn;
+    private JButton playBtn, modeBtn, themeBtn;
+    private JPanel root;
 
     private void buildUi(String fileArg) {
         JFrame frame = new JFrame("Java Music Visualizer");
@@ -165,8 +172,8 @@ public final class Main {
         frame.setMinimumSize(new Dimension(720, 480));
         frame.setLocationRelativeTo(null);
 
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(new Color(0x0B0620));
+        root = new JPanel(new BorderLayout());
+        root.setBackground(panel.themeBg());
 
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
@@ -184,16 +191,22 @@ public final class Main {
         root.add(buildControls(frame), BorderLayout.SOUTH);
         frame.setContentPane(root);
 
-        frame.addKeyListener(new KeyAdapter() {
-            @Override public void keyPressed(KeyEvent e) {
-                switch (e.getKeyCode()) {
-                    case KeyEvent.VK_SPACE -> togglePlay();
-                    case KeyEvent.VK_M -> cycleMode();
-                    case KeyEvent.VK_T -> cycleTheme();
-                }
-            }
+        // Window-wide key bindings: keep working even after the volume
+        // slider or a button takes focus (a frame KeyListener would not).
+        InputMap keys = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap actions = root.getActionMap();
+        keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), "togglePlay");
+        keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_M, 0), "cycleMode");
+        keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_T, 0), "cycleTheme");
+        actions.put("togglePlay", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { togglePlay(); }
         });
-        frame.setFocusable(true);
+        actions.put("cycleMode", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { cycleMode(); }
+        });
+        actions.put("cycleTheme", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { cycleTheme(); }
+        });
 
         // 60fps analysis loop
         new Timer(16, e -> {
@@ -215,16 +228,15 @@ public final class Main {
             JFileChooser chooser = new JFileChooser();
             chooser.setFileFilter(new FileNameExtensionFilter("Audio (WAV, AIFF, AU)", "wav", "aiff", "aif", "au"));
             if (chooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) openFile(chooser.getSelectedFile());
-            frame.requestFocus();
         });
         JButton demo = button("Demo track");
-        demo.addActionListener(e -> { engine.playDemo(); trackLabel.setText(engine.trackName()); refreshStatus(); frame.requestFocus(); });
+        demo.addActionListener(e -> { engine.playDemo(); trackLabel.setText(engine.trackName()); refreshStatus(); });
         playBtn = button("Pause");
-        playBtn.addActionListener(e -> { togglePlay(); frame.requestFocus(); });
-        JButton mode = button("Mode: Bars");
-        mode.addActionListener(e -> { cycleMode(); mode.setText("Mode: " + label(panel.mode())); frame.requestFocus(); });
-        JButton theme = button("Theme: Ultraviolet");
-        theme.addActionListener(e -> { cycleTheme(); theme.setText("Theme: " + panel.themeName()); frame.requestFocus(); });
+        playBtn.addActionListener(e -> togglePlay());
+        modeBtn = button("Mode: Bars");
+        modeBtn.addActionListener(e -> cycleMode());
+        themeBtn = button("Theme: Ultraviolet");
+        themeBtn.addActionListener(e -> cycleTheme());
 
         JSlider volume = new JSlider(0, 100, 80);
         volume.setOpaque(false);
@@ -237,7 +249,7 @@ public final class Main {
         statusLabel.setForeground(new Color(0x8B7FB8));
         statusLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
 
-        bar.add(open); bar.add(demo); bar.add(playBtn); bar.add(mode); bar.add(theme);
+        bar.add(open); bar.add(demo); bar.add(playBtn); bar.add(modeBtn); bar.add(themeBtn);
         bar.add(volLabel); bar.add(volume); bar.add(statusLabel);
         return bar;
     }
@@ -249,6 +261,7 @@ public final class Main {
     private JButton button(String text) {
         JButton b = new JButton(text);
         b.setFocusPainted(false);
+        b.setFocusable(false); // Space stays play/pause, never re-clicks
         b.setForeground(Color.WHITE);
         b.setBackground(new Color(0x2A1650));
         b.setBorder(BorderFactory.createCompoundBorder(
@@ -271,7 +284,14 @@ public final class Main {
     }
 
     private void togglePlay() { engine.togglePause(); refreshStatus(); }
-    private void cycleMode() { panel.nextMode(); }
-    private void cycleTheme() { panel.nextTheme(); }
+    private void cycleMode() {
+        panel.nextMode();
+        if (modeBtn != null) modeBtn.setText("Mode: " + label(panel.mode()));
+    }
+    private void cycleTheme() {
+        panel.nextTheme();
+        if (themeBtn != null) themeBtn.setText("Theme: " + panel.themeName());
+        if (root != null) root.setBackground(panel.themeBg());
+    }
     private void refreshStatus() { if (playBtn != null) playBtn.setText(engine.isPaused() ? "Play" : "Pause"); }
 }

@@ -15,13 +15,14 @@ public final class AudioEngine {
     private volatile int ringPos;
     private volatile double sampleRate = DemoSynth.SAMPLE_RATE;
     private volatile String trackName = "Demo track (procedural synth)";
-    private final AtomicBoolean playing = new AtomicBoolean(false);
+    /** Cancellation token of the current playback thread; each start() gets its own. */
+    private volatile AtomicBoolean active;
     private volatile boolean paused;
     private volatile double volume = 0.8;
     private Thread thread;
     private SourceDataLine line;
 
-    public boolean isPlaying() { return playing.get() && !paused; }
+    public boolean isPlaying() { AtomicBoolean a = active; return a != null && a.get() && !paused; }
     public boolean isPaused() { return paused; }
     public String trackName() { return trackName; }
     public double sampleRate() { return sampleRate; }
@@ -40,49 +41,67 @@ public final class AudioEngine {
         stopInternal();
         if (file == null) trackName = "Demo track (procedural synth)";
         paused = false;
-        playing.set(true);
-        thread = new Thread(() -> run(file), "audio-engine");
+        // Fresh token per thread: a dying thread can only cancel itself,
+        // never the track that replaced it.
+        AtomicBoolean token = new AtomicBoolean(true);
+        active = token;
+        thread = new Thread(() -> run(file, token), "audio-engine");
         thread.setDaemon(true);
         thread.start();
     }
 
-    public synchronized void togglePause() { if (playing.get()) paused = !paused; }
+    public synchronized void togglePause() {
+        AtomicBoolean a = active;
+        if (a != null && a.get()) paused = !paused;
+    }
 
     public synchronized void stop() { stopInternal(); }
 
     private void stopInternal() {
-        playing.set(false);
+        AtomicBoolean a = active;
+        if (a != null) a.set(false);
+        active = null;
         paused = false;
         if (line != null) { try { line.stop(); line.close(); } catch (Exception ignored) {} line = null; }
         if (thread != null) { thread.interrupt(); thread = null; }
     }
 
-    private void run(File file) {
+    private void run(File file, AtomicBoolean token) {
         try {
-            if (file == null) runDemo(); else runFile(file);
+            if (file == null) runDemo(token); else runFile(file, token);
         } catch (Exception e) {
             // headless / no audio device: keep analysis alive silently for demo
-            if (file == null) runSilentDemo();
+            // (only if this thread is still the current one)
+            if (file == null && token.get()) runSilentDemo(token);
         } finally {
-            if (!paused) playing.set(false);
+            // Only clear shared state if no newer track has taken over.
+            if (active == token) active = null;
         }
     }
 
-    private SourceDataLine openLine(float rate) throws LineUnavailableException {
-        AudioFormat fmt = new AudioFormat(rate, 16, 2, true, false);
-        line = AudioSystem.getSourceDataLine(fmt);
-        line.open(fmt, 16384);
-        line.start();
-        return line;
+    /** 16-bit PCM line format preserving the source channel count (mono stays mono). */
+    static AudioFormat lineFormat(float rate, int channels) {
+        return new AudioFormat(rate, 16, Math.max(1, channels), true, false);
     }
 
-    private void runDemo() throws LineUnavailableException {
+    private synchronized SourceDataLine openLine(float rate, int channels, AtomicBoolean token)
+            throws LineUnavailableException {
+        AudioFormat fmt = lineFormat(rate, channels);
+        SourceDataLine out = AudioSystem.getSourceDataLine(fmt);
+        out.open(fmt, 16384);
+        out.start();
+        // A superseded thread must not steal the shared line reference.
+        if (active == token) line = out; else { out.stop(); out.close(); }
+        return out;
+    }
+
+    private void runDemo(AtomicBoolean token) throws LineUnavailableException {
         sampleRate = DemoSynth.SAMPLE_RATE;
-        SourceDataLine out = openLine(DemoSynth.SAMPLE_RATE);
+        SourceDataLine out = openLine(DemoSynth.SAMPLE_RATE, 2, token);
         DemoSynth synth = new DemoSynth();
         byte[] buf = new byte[4096];
         long frame = 0;
-        while (playing.get()) {
+        while (token.get()) {
             if (paused) { sleep(40); continue; }
             for (int i = 0; i < buf.length / 4; i++) {
                 double t = (frame++) / (double) DemoSynth.SAMPLE_RATE;
@@ -97,11 +116,11 @@ public final class AudioEngine {
     }
 
     /** No sound card (CI/headless): still animate from the synth in real time. */
-    private void runSilentDemo() {
+    private void runSilentDemo(AtomicBoolean token) {
         sampleRate = DemoSynth.SAMPLE_RATE;
         DemoSynth synth = new DemoSynth();
         long start = System.nanoTime();
-        while (playing.get()) {
+        while (token.get()) {
             if (!paused) {
                 double t = (System.nanoTime() - start) / 1e9;
                 for (int i = 0; i < 512; i++) push(synth.sample(t + i / (double) DemoSynth.SAMPLE_RATE));
@@ -110,25 +129,27 @@ public final class AudioEngine {
         }
     }
 
-    private void runFile(File file) throws Exception {
+    private void runFile(File file, AtomicBoolean token) throws Exception {
         try (AudioInputStream raw = AudioSystem.getAudioInputStream(file)) {
             AudioFormat base = raw.getFormat();
+            int channels = Math.max(1, base.getChannels());
             AudioFormat pcm = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED,
-                    base.getSampleRate(), 16, base.getChannels(),
-                    base.getChannels() * 2, base.getSampleRate(), false);
+                    base.getSampleRate(), 16, channels,
+                    channels * 2, base.getSampleRate(), false);
             sampleRate = base.getSampleRate();
             try (AudioInputStream in = AudioSystem.getAudioInputStream(pcm, raw)) {
-                SourceDataLine out = openLine(base.getSampleRate());
+                // Line must match the file's channel count, or mono plays at 2x speed.
+                SourceDataLine out = openLine(base.getSampleRate(), channels, token);
                 byte[] buf = new byte[8192];
-                int channels = Math.max(1, base.getChannels());
                 int read;
-                while (playing.get() && (read = in.read(buf)) > 0) {
-                    while (paused && playing.get()) sleep(40);
-                    if (!playing.get()) break;
+                while (token.get() && (read = in.read(buf)) > 0) {
+                    while (paused && token.get()) sleep(40);
+                    if (!token.get()) break;
                     for (int i = 0; i + 1 < read; i += 2 * channels) {
                         double mono = 0;
                         for (int c = 0; c < channels; c++) {
                             int idx = i + c * 2;
+                            if (idx + 1 >= read) break;
                             short v = (short) ((buf[idx] & 0xff) | (buf[idx + 1] << 8));
                             mono += v / 32768.0;
                             short scaled = (short) (v * volume);
@@ -138,7 +159,7 @@ public final class AudioEngine {
                     }
                     out.write(buf, 0, read);
                 }
-                out.drain();
+                if (token.get()) out.drain();
             }
         }
     }

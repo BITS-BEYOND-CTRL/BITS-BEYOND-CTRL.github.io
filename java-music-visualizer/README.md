@@ -24,7 +24,7 @@ so the bars dance immediately.
 ## Features
 
 - **Real FFT analysis** — iterative Cooley–Tukey FFT (2048-point, Hann window)
-  collapsed into 64 log-spaced frequency bands (30 Hz – 16 kHz)
+  collapsed into 64 log-spaced frequency bands (30 Hz – 9 kHz)
 - **3 visual modes** — spectrum **Bars** with peak caps + reflections,
   layered **Wave**form, and an **Orbit** ring with a bass-reactive core
 - **3 themes** — Ultraviolet, Solar Flare, Deep Ocean (press `T`)

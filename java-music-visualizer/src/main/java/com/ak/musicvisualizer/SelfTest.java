@@ -43,6 +43,20 @@ public final class SelfTest {
         try { Fft.magnitudes(new double[100]); } catch (IllegalArgumentException e) { threw = true; }
         failures += check("FFT rejects bad length", threw);
 
+        // 5) line format preserves channel count (mono must not play at 2x speed)
+        failures += check("mono line stays mono",
+                AudioEngine.lineFormat(44100, 1).getChannels() == 1
+                        && AudioEngine.lineFormat(44100, 1).getFrameSize() == 2);
+        failures += check("stereo line stays stereo",
+                AudioEngine.lineFormat(44100, 2).getChannels() == 2
+                        && AudioEngine.lineFormat(44100, 2).getFrameSize() == 4);
+
+        // 6) bare output filename (no parent folder) must not crash
+        boolean bareOk = true;
+        try { Main.ensureParent(new java.io.File("out.png")); }
+        catch (Exception e) { bareOk = false; }
+        failures += check("ensureParent bare filename", bareOk);
+
         System.out.println(failures == 0 ? "ALL TESTS PASSED" : failures + " TEST(S) FAILED");
         return failures == 0 ? 0 : 1;
     }
