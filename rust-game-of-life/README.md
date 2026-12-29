@@ -24,7 +24,7 @@ rust) in a Ferris Amber theme, and also runs headless for scripting.
 - **Export** the final grid as ASCII, binary PPM (P6) or SVG
 - **Ageing cells** — survivors grow older and change colour, so stable
   structures and fresh births are easy to tell apart
-- Built-in `--self-test` plus a 27-test `cargo test` suite
+- Built-in `--self-test` plus a 31-test `cargo test` suite
 
 ## Build & run
 
@@ -103,7 +103,7 @@ cargo test --release
 ./game-of-life --self-test
 ```
 
-27 unit tests cover the rules (block, blinker, glider translation, wrap vs
+31 unit tests cover the rules (block, blinker, glider translation, wrap vs
 walls), soup determinism, ageing, every built-in pattern's population, RLE /
 `.cells` parsing (including garbage rejection), renderers and CLI validation.
 CI runs the same checks on every push touching this project; the workflow

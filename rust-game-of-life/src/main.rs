@@ -146,7 +146,7 @@ fn parse_args(args: &[String]) -> Result<Option<Options>, String> {
             }
             "--fps" => {
                 opts.fps = parse_num(&value("--fps")?, "--fps")?;
-                if opts.fps <= 0.0 || opts.fps > 240.0 {
+                if !opts.fps.is_finite() || opts.fps <= 0.0 || opts.fps > 240.0 {
                     return Err("--fps must be in (0, 240]".to_string());
                 }
             }
@@ -185,12 +185,8 @@ fn build_grid(opts: &Options, width: usize, height: usize) -> Result<Life, Strin
     let mut grid = Life::new(width, height, opts.wrap);
     if let Some(path) = &opts.file {
         let cells = patterns::load_file(path)?;
-        let (bw, bh) = patterns::bounds(&cells);
-        grid.place(
-            &cells,
-            (width as i64 - bw) / 2,
-            (height as i64 - bh) / 2,
-        );
+        let (ox, oy) = patterns::centered_offset(&cells, width, height);
+        grid.place(&cells, ox, oy);
     } else if opts.pattern.eq_ignore_ascii_case("soup") {
         grid.soup(opts.seed, opts.density);
     } else {
@@ -201,14 +197,22 @@ fn build_grid(opts: &Options, width: usize, height: usize) -> Result<Life, Strin
                 patterns::NAMES.join(", ")
             )
         })?;
-        let (bw, bh) = patterns::bounds(&pattern.cells);
-        grid.place(
-            &pattern.cells,
-            (width as i64 - bw) / 2,
-            (height as i64 - bh) / 2,
-        );
+        let (ox, oy) = patterns::centered_offset(&pattern.cells, width, height);
+        grid.place(&pattern.cells, ox, oy);
     }
     Ok(grid)
+}
+
+/// Write an output file, creating its parent directory when needed so
+/// paths like `--out out/life.ppm` work out of the box.
+fn write_output(path: &str, bytes: &[u8]) -> Result<(), String> {
+    if let Some(parent) = std::path::Path::new(path).parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
+        }
+    }
+    std::fs::write(path, bytes).map_err(|e| format!("cannot write {path}: {e}"))
 }
 
 fn headless(opts: &Options) -> Result<(), String> {
@@ -241,16 +245,23 @@ fn headless(opts: &Options) -> Result<(), String> {
         print!("{}", render::ascii(&grid));
     }
     if let Some(path) = &opts.out {
-        std::fs::write(path, render::ppm(&grid, opts.scale))
-            .map_err(|e| format!("cannot write {path}: {e}"))?;
+        write_output(path, &render::ppm(&grid, opts.scale))?;
     }
     if let Some(path) = &opts.svg {
-        std::fs::write(path, render::svg(&grid, opts.scale))
-            .map_err(|e| format!("cannot write {path}: {e}"))?;
+        write_output(path, render::svg(&grid, opts.scale).as_bytes())?;
     }
 
+    // Stats go to stderr when --ascii owns stdout, so piping the frame
+    // to a file stays clean.
+    let stats = |line: String| {
+        if opts.ascii {
+            eprintln!("{line}");
+        } else {
+            println!("{line}");
+        }
+    };
     let label = opts.file.as_deref().unwrap_or(&opts.pattern);
-    println!(
+    stats(format!(
         "{label}: {}x{} grid ({}), generation {}, population {} (peak {})",
         width,
         height,
@@ -258,16 +269,16 @@ fn headless(opts: &Options) -> Result<(), String> {
         grid.generation,
         grid.population(),
         peak
-    );
+    ));
     match cycle {
-        Some((start, 1)) => println!("stable: still life reached at generation {start}"),
+        Some((start, 1)) => stats(format!("stable: still life reached at generation {start}")),
         Some((start, period)) => {
-            println!("cycle: period {period} oscillator from generation {start}")
+            stats(format!("cycle: period {period} oscillator from generation {start}"))
         }
         None if grid.population() == 0 => {
-            println!("extinct at generation {}", grid.generation)
+            stats(format!("extinct at generation {}", grid.generation))
         }
-        None => println!("no cycle detected within {} generations", grid.generation),
+        None => stats(format!("no cycle detected within {} generations", grid.generation)),
     }
     Ok(())
 }
@@ -381,12 +392,9 @@ fn interactive(opts: &Options) -> Result<(), String> {
                     if let Some(name) = patterns::NAMES.get((key - b'1') as usize) {
                         if let Some(p) = patterns::builtin(name) {
                             grid.clear();
-                            let (bw, bh) = patterns::bounds(&p.cells);
-                            grid.place(
-                                &p.cells,
-                                (width as i64 - bw) / 2,
-                                (height as i64 - bh) / 2,
-                            );
+                            let (ox, oy) =
+                                patterns::centered_offset(&p.cells, width, height);
+                            grid.place(&p.cells, ox, oy);
                         }
                     }
                 }
@@ -409,7 +417,10 @@ fn interactive(opts: &Options) -> Result<(), String> {
             if grid.wrap { "walls" } else { "wrap" },
         );
         let mut frame = String::from("\x1b[H");
-        frame.push_str(&format!("\x1b[38;2;255;170;60m{}\x1b[0m\r\n", truncate(&header, cols)));
+        frame.push_str(&format!(
+            "\x1b[38;2;255;170;60m{}\x1b[0m\x1b[K\r\n",
+            truncate(&header, cols)
+        ));
         frame.push_str(&render::ansi_frame(&grid));
         write!(stdout, "{frame}").ok();
         stdout.flush().ok();
@@ -451,8 +462,8 @@ fn self_test() -> i32 {
 
     let mut gun = Life::new(80, 40, true);
     let gun_cells = patterns::builtin("glider-gun").unwrap().cells;
-    let (bw, bh) = patterns::bounds(&gun_cells);
-    gun.place(&gun_cells, (80 - bw) / 2, (40 - bh) / 2);
+    let (ox, oy) = patterns::centered_offset(&gun_cells, 80, 40);
+    gun.place(&gun_cells, ox, oy);
     let before = gun.population();
     gun.step_n(60);
     check(gun.population() > before, "glider gun grows population");
@@ -551,6 +562,21 @@ mod tests {
         assert!(parse_args(&args(&["--density", "2"])).is_err());
         assert!(parse_args(&args(&["--width", "0"])).is_err());
         assert!(parse_args(&args(&["--fps", "-3"])).is_err());
+        assert!(parse_args(&args(&["--fps", "NaN"])).is_err());
+        assert!(parse_args(&args(&["--fps", "inf"])).is_err());
+        assert!(parse_args(&args(&["--fps=-inf"])).is_err());
+    }
+
+    #[test]
+    fn write_output_creates_parent_dirs() {
+        let dir = std::env::temp_dir().join(format!(
+            "ferris-life-test-{}",
+            std::process::id()
+        ));
+        let path = dir.join("nested").join("life.ppm");
+        write_output(path.to_str().unwrap(), b"P6").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"P6");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

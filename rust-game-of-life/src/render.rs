@@ -85,7 +85,7 @@ pub fn svg(grid: &Life, cell: usize) -> String {
          fill=\"rgb({},{},{})\"/>\n",
         bg.0, bg.1, bg.2
     );
-    let inset = (cell / 8).max(1);
+    let inset = if cell >= 4 { (cell / 8).max(1) } else { 0 };
     let size = cell - inset * 2;
     for (x, y) in grid.live_cells() {
         let (r, g, b) = age_colour(grid.age(x, y));
@@ -134,6 +134,16 @@ mod tests {
         assert!(s.starts_with("<svg"));
         assert_eq!(s.matches("<rect").count(), 6); // background + 5 cells
         assert!(s.trim_end().ends_with("</svg>"));
+    }
+
+    #[test]
+    fn svg_small_scales_still_draw_visible_cells() {
+        for scale in [1, 2, 3] {
+            let s = svg(&glider_grid(), scale);
+            assert!(!s.contains("width=\"0\""), "scale {scale}: {s}");
+            assert!(!s.contains("height=\"0\""), "scale {scale}: {s}");
+            assert_eq!(s.matches("<rect").count(), 6);
+        }
     }
 
     #[test]

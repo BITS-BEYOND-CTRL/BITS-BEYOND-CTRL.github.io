@@ -93,6 +93,11 @@ pub const NAMES: &[&str] = &[
 /// Header lines (`x = .., y = ..`) and `#` comments are skipped; the body
 /// uses run counts with `b` (dead), `o` (alive), `$` (next row) and `!` (end).
 pub fn parse_rle(text: &str) -> Result<Vec<(i64, i64)>, String> {
+    // Caps keep hostile inputs (e.g. `999999999o!`) from overflowing the
+    // run counter or exhausting memory; real patterns are far smaller.
+    const MAX_RUN: i64 = 1_000_000;
+    const MAX_CELLS: usize = 1_000_000;
+    const MAX_COORD: i64 = 10_000_000;
     let mut cells = Vec::new();
     let (mut x, mut y) = (0i64, 0i64);
     let mut run: Option<i64> = None;
@@ -104,20 +109,43 @@ pub fn parse_rle(text: &str) -> Result<Vec<(i64, i64)>, String> {
         for ch in line.chars() {
             match ch {
                 '0'..='9' => {
-                    run = Some(run.unwrap_or(0) * 10 + (ch as i64 - '0' as i64));
+                    let digit = ch as i64 - '0' as i64;
+                    let next = run
+                        .unwrap_or(0)
+                        .checked_mul(10)
+                        .and_then(|v| v.checked_add(digit))
+                        .filter(|&v| v <= MAX_RUN)
+                        .ok_or_else(|| {
+                            format!("run count too large in RLE (max {MAX_RUN})")
+                        })?;
+                    run = Some(next);
                 }
                 'b' | 'B' => {
-                    x += run.take().unwrap_or(1);
+                    x = x
+                        .checked_add(run.take().unwrap_or(1))
+                        .filter(|&v| v <= MAX_COORD)
+                        .ok_or("pattern too wide in RLE")?;
                 }
                 'o' | 'O' => {
                     let n = run.take().unwrap_or(1);
+                    if cells.len() + n as usize > MAX_CELLS {
+                        return Err(format!(
+                            "too many live cells in RLE (max {MAX_CELLS})"
+                        ));
+                    }
                     for i in 0..n {
                         cells.push((x + i, y));
                     }
-                    x += n;
+                    x = x
+                        .checked_add(n)
+                        .filter(|&v| v <= MAX_COORD)
+                        .ok_or("pattern too wide in RLE")?;
                 }
                 '$' => {
-                    y += run.take().unwrap_or(1);
+                    y = y
+                        .checked_add(run.take().unwrap_or(1))
+                        .filter(|&v| v <= MAX_COORD)
+                        .ok_or("pattern too tall in RLE")?;
                     x = 0;
                 }
                 '!' => {
@@ -192,6 +220,22 @@ pub fn bounds(cells: &[(i64, i64)]) -> (i64, i64) {
     (max_x - min_x + 1, max_y - min_y + 1)
 }
 
+/// Offset that centres a cell set in a `width`×`height` grid, accounting
+/// for patterns whose live cells do not start at (0, 0) — e.g. RLE with
+/// leading dead rows/columns (`2$5bo!` has min corner (5, 2)).
+pub fn centered_offset(cells: &[(i64, i64)], width: usize, height: usize) -> (i64, i64) {
+    if cells.is_empty() {
+        return (0, 0);
+    }
+    let min_x = cells.iter().map(|c| c.0).min().unwrap();
+    let min_y = cells.iter().map(|c| c.1).min().unwrap();
+    let (bw, bh) = bounds(cells);
+    (
+        (width as i64 - bw) / 2 - min_x,
+        (height as i64 - bh) / 2 - min_y,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -231,6 +275,28 @@ mod tests {
     fn rle_rejects_garbage_and_empty() {
         assert!(parse_rle("x = 1, y = 1\nz!").is_err());
         assert!(parse_rle("x = 1, y = 1\nb!").is_err());
+    }
+
+    #[test]
+    fn rle_rejects_huge_run_counts() {
+        assert!(parse_rle("999999999o!").is_err());
+        assert!(parse_rle("999999999999999999999o!").is_err());
+        assert!(parse_rle("1000001o!").is_err());
+        assert!(parse_rle("999999999$3o!").is_err());
+        assert!(parse_rle("3o!").is_ok());
+    }
+
+    #[test]
+    fn centering_accounts_for_leading_dead_space() {
+        // Live cell at (5, 2): a 1x1 pattern centred in 11x11 lands at (5, 5).
+        let cells = parse_rle("2$5bo!").unwrap();
+        assert_eq!(cells, vec![(5, 2)]);
+        let (ox, oy) = centered_offset(&cells, 11, 11);
+        assert_eq!((cells[0].0 + ox, cells[0].1 + oy), (5, 5));
+        // Origin-based patterns centre exactly as before.
+        let glider = builtin("glider").unwrap().cells;
+        assert_eq!(centered_offset(&glider, 80, 40), (38, 18));
+        assert_eq!(centered_offset(&[], 80, 40), (0, 0));
     }
 
     #[test]
