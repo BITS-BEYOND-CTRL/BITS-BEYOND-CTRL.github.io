@@ -183,9 +183,7 @@ function categoryFromText(t){t=String(t||"").toLowerCase();if(/dent|clinic|docto
 function closeOverlay(){$("#overlay").innerHTML="";const d=$("#drawerBox");if(d)d.innerHTML=""}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeOverlay();const l=$("#navLinks");if(l)l.classList.remove("open")}});
 document.addEventListener("click",e=>{if(e.target.classList&&e.target.classList.contains("modal"))closeOverlay()});
-function initNav(){const b=$("#burger"),l=$("#navLinks");if(b)b.onclick=()=>{const o=l.classList.toggle("open");b.setAttribute("aria-expanded",o)};if(l)l.querySelectorAll("a").forEach(a=>a.onclick=()=>l.classList.remove("open"));const ct=$("#curToggle");if(ct){ct.textContent=currency()==="USD"?"$ USD":"₹ INR";ct.onclick=()=>{localStorage.setItem("sf-currency",currency()==="USD"?"INR":"USD");window.__SF_TEST__={encodePitch,decodePitch,expandPitch,pitchPayload,pitchLink,parseCSV,localRefine,generateSite,makeProject,validHttps};
-if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
-initNav();route()}}}
+function initNav(){const b=$("#burger"),l=$("#navLinks");if(b)b.onclick=()=>{const o=l.classList.toggle("open");b.setAttribute("aria-expanded",o)};if(l)l.querySelectorAll("a").forEach(a=>a.onclick=()=>l.classList.remove("open"));const ct=$("#curToggle");if(ct){ct.textContent=currency()==="USD"?"$ USD":"₹ INR";ct.onclick=()=>{localStorage.setItem("sf-currency",currency()==="USD"?"INR":"USD");initNav();route()}}}
 
 
 /* ---------- Niche presets ---------- */
@@ -279,7 +277,6 @@ footer{border-top:1px solid ${line};padding:34px 0;color:${mut};font-size:14px}.
 <h1>${esc(headline)}</h1><p>${esc(n.sub)}</p>
 <a class="btn" href="${wa}">${esc(n.cta)}</a> <a class="btn ghost" href="#services">Explore services</a>
 <div class="stats">${stats}</div>
-  ${localStorage.getItem("sf-onboard-done")?"":`<div class="onboard" role="region" aria-label="Getting started"><b>🚀 First sale in 4 steps</b><ol><li>Open <b>Studio</b> → fill Agency Profile once (name, WhatsApp, city).</li><li>Forge a demo for a no-website business (or open the sample pitch below).</li><li>Copy the pitch link → send on WhatsApp from Outreach Hub.</li><li>They preview + 3 free edits → claim on WhatsApp → you deliver & get paid.</li></ol><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn small" id="samplePitchBtn">👀 Open sample pitch</button><button class="btn ghost small" id="copySamplePitch">🔗 Copy sample pitch</button><button class="btn ghost small" id="onboardDone">Got it ✓</button></div></div>`}
   </div></header>
 <section class="strip"><div class="wrap stripin"><span>✓ Trusted locally</span><span>✓ Quick response</span><span>✓ Transparent pricing</span><span>✓ ${p.rating?esc(p.rating)+"★ rated":"Quality first"}</span></div></section>
 <section id="services"><div class="wrap"><p class="kicker">Services</p><h2>What we offer</h2><div class="grid3">${svcRich}</div></div></section>
@@ -307,7 +304,7 @@ function sanitizeHTML(t){t=String(t||"").trim().replace(/^```(?:html)?\s*/i,"").
 async function aiCall(prompt){
  const key=aiKey();if(!key)throw new Error("no-key");
  if(aiProvider()==="gemini"){
-  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(localStorage.getItem("sf-model")||"gemini-2.0-flash")+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(localStorage.getItem("sf-model")||"gemini-2.0-flash")+":generateContent?key="+encodeURIComponent(key),{method:"POST",signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined,headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
   if(!r.ok)throw new Error("Gemini "+r.status);const d=await r.json();
   return d.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"";
  }
@@ -491,7 +488,9 @@ function viewLanding(){
    <div class="stat"><b>${priceSet().sale}</b><span>${priceSet().saleSub}</span></div>
    <div class="stat"><b>3 free edits</b><span>client AI chat</span></div>
    <div class="stat"><b>BYOK</b><span>your key, your cost</span></div>
-  </div></div></header>
+  </div>
+  ${localStorage.getItem("sf-onboard-done")?"":`<div class="onboard" role="region" aria-label="Getting started"><b>🚀 First sale in 4 steps</b><ol><li>Open <b>Studio</b> → fill Agency Profile once (name, WhatsApp, city).</li><li>Forge a demo for a no-website business (or open the sample pitch below).</li><li>Copy the pitch link → send on WhatsApp from Outreach Hub.</li><li>They preview + 3 free edits → claim on WhatsApp → you deliver & get paid.</li></ol><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn small" id="samplePitchBtn">👀 Open sample pitch</button><button class="btn ghost small" id="copySamplePitch">🔗 Copy sample pitch</button><button class="btn ghost small" id="onboardDone">Got it ✓</button></div></div>`}
+ </div></header>
  <section class="blk"><div class="wrap"><h2 class="sec">Live showcase</h2><p class="secsub">Real generated sites — click one to open it in the Studio.</p>
   <div class="grid3">${show.map(p=>`<div class="card showcase" data-open="${p.id}">
    <div class="thumb"><iframe sandbox="allow-scripts" srcdoc="${esc(p.html)}" loading="lazy" title="${esc(p.name)}"></iframe></div>
@@ -792,19 +791,19 @@ function viewPreview(arg){
    <button class="btn small" onclick="SF.claim()">Claim & Unlock Website</button></div>`}
  <div id="drawerBox"></div>`;
  $("#pvFrame").srcdoc=p.html;
+ let undoStack=[];
  const eb=$("#editBtn");
  if(eb)eb.onclick=()=>{
   $("#drawerBox").innerHTML=`<div class="drawer rise"><h3 style="margin-top:0">✨ Customize with AI</h3>
-  <p style="color:var(--mut);font-size:14px;line-height:1.6">Tell me what to change — “dark blue theme”, “add pricing”, “headline: …”. ${Math.max(0,3-p.editsUsed)} free edits left.</p>
+  <p id="pvEditsLeft" style="color:var(--mut);font-size:14px;line-height:1.6">Tell me what to change — “dark blue theme”, “add pricing”, “headline: …”. ${Math.max(0,3-p.editsUsed)} free edits left.</p>
   <div class="suggest" aria-label="Suggested edits">${["Make it darker","Add pricing","Purple theme","Luxury look","headline: Book today, start tomorrow"].map(x=>`<button type="button" class="chip" data-suggest="${esc(x)}">${esc(x)}</button>`).join("")}</div>
   <div class="chat" id="pvChat" aria-live="polite"></div>
-  <button class="btn ghost small" id="pvUndo" style="margin-top:12px" disabled>↩ Undo last edit</button>
+  <button class="btn ghost small" id="pvUndo" style="margin-top:12px" ${undoStack.length?"":"disabled"}>↩ Undo last edit</button>
   <form class="row" id="pvForm" style="margin-top:14px"><input class="inp" id="pvIn" placeholder="Change the theme to dark blue…" autocomplete="off"><button class="btn" style="flex:0 0 auto">Edit</button></form>
   <button class="btn ghost" id="pvClose" style="margin-top:16px;width:100%;justify-content:center">Close</button></div>`;
   $("#pvClose").onclick=()=>$("#drawerBox").innerHTML="";
-  let undoStack=[];
   $$("[data-suggest]").forEach(b=>b.onclick=()=>{$("#pvIn").value=b.dataset.suggest;$("#pvForm").requestSubmit()});
-  $("#pvUndo").onclick=()=>{const prev=undoStack.pop();if(!prev)return;Object.assign(p,prev);p.editsUsed=Math.max(0,p.editsUsed-1);$("#pvFrame").srcdoc=p.html;$("#pvUndo").disabled=!undoStack.length;const b=$("#editBtn");if(b)b.textContent="✨ Customize with AI ("+Math.max(0,3-p.editsUsed)+" free edits)";toast("Edit undone ↩")};
+  $("#pvUndo").onclick=()=>{const prev=undoStack.pop();if(!prev)return;Object.assign(p,prev);p.editsUsed=Math.max(0,p.editsUsed-1);$("#pvFrame").srcdoc=p.html;$("#pvUndo").disabled=!undoStack.length;const b=$("#editBtn");if(b)b.textContent="✨ Customize with AI ("+Math.max(0,3-p.editsUsed)+" free edits)";const el=$("#pvEditsLeft");if(el)el.textContent="Tell me what to change — “dark blue theme”, “add pricing”, “headline: …”. "+Math.max(0,3-p.editsUsed)+" free edits left.";toast("Edit undone ↩")};
   $("#pvForm").onsubmit=async e=>{
    e.preventDefault();const cmd=$("#pvIn").value.trim();if(!cmd)return;
    if(p.editsUsed>=3){toast("Free edits used — claim the site to keep editing 🔒");return}
@@ -822,6 +821,7 @@ function viewPreview(arg){
    $("#pvFrame").srcdoc=p.html;
    chat.lastElementChild.textContent=reply+" ("+Math.max(0,3-p.editsUsed)+" free edits left)";
    const b=$("#editBtn");if(b)b.textContent="✨ Customize with AI ("+Math.max(0,3-p.editsUsed)+" free edits)";
+   const el=$("#pvEditsLeft");if(el)el.textContent="Tell me what to change — “dark blue theme”, “add pricing”, “headline: …”. "+Math.max(0,3-p.editsUsed)+" free edits left.";
    submitBtn.disabled=false;$("#pvIn").focus();
   };
  };
@@ -843,6 +843,8 @@ function route(){
  if(h==="#/dashboard")return viewDashboard();
  viewLanding();
 }
+window.__SF_TEST__={encodePitch,decodePitch,expandPitch,pitchPayload,pitchLink,parseCSV,localRefine,generateSite,makeProject,validHttps};
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 initNav();
 window.addEventListener("hashchange",route);route();
 </script></body></html>
